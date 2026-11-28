@@ -8,6 +8,8 @@ import { BntStack } from "@/shared/ui/stack";
 import { BntToolbar } from "@/shared/ui/toolbar";
 import { BntTypography } from "@/shared/ui/typography";
 
+import { SystemNotifications } from "@/features/system-notifications";
+
 import { useHeaderMenuAnchor } from "../model/use-header-menu-anchor";
 
 import { AppHeaderMenu } from "./app-header-menu";
@@ -50,8 +52,9 @@ export function AppHeaderWidget({ profile }: TAppHeaderWidgetProps) {
 							{profile?.position}
 						</BntTypography>
 					</BntStack>
-					<BntStack direction="row" alignItems="center" gap={2}>
+					<BntStack direction="row" alignItems="center" gap={{ xs: 0.5, sm: 2 }}>
 						{auth.isTenantAuthenticated ? <AccountBalanceSmall profile={profile || undefined} /> : null}
+						{auth.isTenantAuthenticated && auth.tenant && <SystemNotifications key={auth.tenant} tenant={auth.tenant} />}
 						<IconButton edge="start" color="inherit" aria-label={profileLabel} onClick={handleMenuOpen}>
 							<Avatar src={profile?.user_avatar?.thumb?.url || undefined} alt={profile?.user_name || profileLabel} />
 						</IconButton>

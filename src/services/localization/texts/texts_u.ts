@@ -1,4 +1,5 @@
 export enum texts_u {
+	unread_notification = "unread notification",
 	uploading_photo = "uploading photo",
 	upload_photo_failed = "upload photo failed",
 	upload_photo_retry = "upload photo retry",

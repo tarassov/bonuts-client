@@ -69,7 +69,7 @@ export const patchEventCaches = (eventsApi: any, dispatch: TDispatchWithPatches,
 };
 
 export const mergeServerLikeResponse = (eventsApi: any, dispatch: TDispatchWithPatches, state: RootState, eventId: string, response: PostEventsByIdLikeApiResponse) => {
-	const serverEvent = response?.data?.data?.[0];
+	const serverEvent = response?.data;
 	if (!serverEvent) return;
 
 	patchEventCaches(eventsApi, dispatch, state, eventId, (event) => {

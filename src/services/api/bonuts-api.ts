@@ -370,6 +370,7 @@ const injectedRtkApi = api.injectEndpoints({
 				params: {
 					tenant: queryArg.tenant,
 					text: queryArg.text,
+					parent_id: queryArg.parentId,
 				},
 			}),
 		}),
@@ -516,6 +517,24 @@ const injectedRtkApi = api.injectEndpoints({
 		}),
 		getStatus: build.query<GetStatusApiResponse, GetStatusApiArg>({
 			query: () => ({ url: `/status` }),
+		}),
+		getSystemNotifications: build.query<GetSystemNotificationsApiResponse, GetSystemNotificationsApiArg>({
+			query: (queryArg) => ({
+				url: `/system_notifications`,
+				params: {
+					tenant: queryArg.tenant,
+					before_id: queryArg.beforeId,
+				},
+			}),
+		}),
+		patchSystemNotificationsByIdRead: build.mutation<PatchSystemNotificationsByIdReadApiResponse, PatchSystemNotificationsByIdReadApiArg>({
+			query: (queryArg) => ({
+				url: `/system_notifications/${queryArg.id}/read`,
+				method: "PATCH",
+				params: {
+					tenant: queryArg.tenant,
+				},
+			}),
 		}),
 		getTelegramChat: build.query<GetTelegramChatApiResponse, GetTelegramChatApiArg>({
 			query: () => ({ url: `/telegram_chat` }),
@@ -1513,114 +1532,7 @@ export type PutEventsByIdApiArg = {
 		tenant: string;
 	};
 };
-export type PostEventsByIdLikeApiResponse = /** status 200 event unliked */ {
-	data?: {
-		data?: {
-			id: string;
-			type: string;
-			attributes: {
-				content: string;
-				event_name: string | null;
-				extra_content?: string | null;
-				id: number;
-				date_string: string;
-				date_string_utc?: string;
-				profile_id: number;
-				user_id: number;
-				user_name: string;
-				last_seen_at: (string | null) | null;
-				is_online: boolean;
-				comments: {
-					id: number;
-					content: string;
-					liked?: boolean;
-					likes: number;
-					public: boolean;
-					user_avatar: {
-						url: string | null;
-						thumb: {
-							url: string | null;
-						};
-						preview: {
-							url: string | null;
-						};
-					};
-					profile?: {
-						id: number;
-						name: string;
-						user_name?: string;
-						user_avatar?: {
-							url: string | null;
-							thumb: {
-								url: string | null;
-							};
-							preview: {
-								url: string | null;
-							};
-						};
-					};
-					user_name: string;
-					date_string: string;
-					date_string_utc?: string;
-				}[];
-				comments_count: number;
-				user_avatar: {
-					url: string | null;
-					thumb: {
-						url: string | null;
-					};
-					preview: {
-						url: string | null;
-					};
-				};
-				editable?: boolean;
-				liked: boolean;
-				likes: {
-					id: number;
-					profile_id: number;
-					created_at?: string;
-					likeable_type?: string;
-					likeable_id?: number;
-				}[];
-				public: boolean;
-				is_notify: boolean;
-				pinned: boolean;
-				pinned_at: (string | null) | null;
-				pinned_until: (string | null) | null;
-				position: string;
-				images: {
-					url: string;
-					thumb: {
-						url: string;
-					};
-				}[];
-				operation?: {
-					id: number;
-					direction?: number;
-					amount?: number;
-					deal_type?: string;
-					created_at: string;
-					created_at_utc?: string;
-					to_user_name?: string;
-					to_profile?: {
-						id: number;
-						user_name?: string;
-						user_avatar?: {
-							url: string | null;
-							thumb: {
-								url: string | null;
-							};
-							preview: {
-								url: string | null;
-							};
-						};
-						position?: string;
-					};
-				} | null;
-			};
-		}[];
-	};
-};
+export type PostEventsByIdLikeApiResponse = /** status 200 event unliked */ EventResponse;
 export type PostEventsByIdLikeApiArg = {
 	id: string;
 	body: {
@@ -1739,6 +1651,7 @@ export type PostEventsByIdCommentsApiArg = {
 	id: string;
 	body: {
 		text: string;
+		parent_id?: number;
 		tenant: string;
 	};
 };
@@ -2101,6 +2014,7 @@ export type GetProfilesByProfileIdProfilePicturesApiResponse = /** status 200 su
 		liked: boolean;
 		comments: {
 			id: number;
+			parent_id?: number | null;
 			content: string;
 			likes: any;
 			public: boolean;
@@ -2159,6 +2073,7 @@ export type PostProfilesByProfileIdProfilePicturesApiResponse = /** status 200 s
 		liked: boolean;
 		comments: {
 			id: number;
+			parent_id?: number | null;
 			content: string;
 			likes: any;
 			public: boolean;
@@ -2221,6 +2136,7 @@ export type GetProfilePicturesByIdApiResponse = /** status 200 success */ {
 		liked: boolean;
 		comments: {
 			id: number;
+			parent_id?: number | null;
 			content: string;
 			likes: any;
 			public: boolean;
@@ -2286,6 +2202,7 @@ export type PostProfilePicturesByIdLikeApiResponse = /** status 200 success */ {
 		liked: boolean;
 		comments: {
 			id: number;
+			parent_id?: number | null;
 			content: string;
 			likes: any;
 			public: boolean;
@@ -2354,6 +2271,7 @@ export type PostProfilePicturesByProfilePictureIdCommentsApiResponse = /** statu
 		liked: boolean;
 		comments: {
 			id: number;
+			parent_id?: number | null;
 			content: string;
 			likes: any;
 			public: boolean;
@@ -2392,6 +2310,7 @@ export type PostProfilePicturesByProfilePictureIdCommentsApiArg = {
 	profilePictureId: number;
 	tenant?: string;
 	text?: string;
+	parentId?: number;
 };
 export type GetProfileApiResponse = /** status 200 success */ {
 	data?: {
@@ -4378,6 +4297,22 @@ export type GetStatusApiResponse = /** status 200 application and database are r
 	migrations: "ok";
 };
 export type GetStatusApiArg = void;
+export type GetSystemNotificationsApiResponse = /** status 200 personal feed */ {
+	data: SystemNotification[];
+	unread_count: number;
+	next_before_id: number | null;
+};
+export type GetSystemNotificationsApiArg = {
+	tenant: string;
+	beforeId?: number;
+};
+export type PatchSystemNotificationsByIdReadApiResponse = /** status 200 notification marked as read */ {
+	data: SystemNotification;
+};
+export type PatchSystemNotificationsByIdReadApiArg = {
+	tenant: string;
+	id: number;
+};
 export type GetTelegramChatApiResponse = /** status 200 telegram chat not found will return empty object */ {
 	id?: number;
 	chat_id?: string;
@@ -5132,6 +5067,7 @@ export type EventCommentProfile = {
 };
 export type EventComment = {
 	id: number;
+	parent_id?: number | null;
 	content: string;
 	liked?: boolean;
 	likes: number;
@@ -5203,6 +5139,14 @@ export type Event = {
 	id: string;
 	type: "event";
 	attributes: EventAttributes;
+};
+export type EventResponse = {
+	data: Event;
+};
+export type ApiError = {
+	error: boolean;
+	message: string;
+	errorText: string;
 };
 export type HrChatResolvedQuery = {
 	/** Short topic of the question, inherited from the previous exchange for follow-ups. */
@@ -5306,6 +5250,14 @@ export type CurrentProfilePermissions = {
 	/** Whether the current user is a platform system administrator and can become another user. */
 	system_admin: boolean;
 };
+export type SystemNotification = {
+	id: number;
+	kind: "donuts_received" | "coins_received" | "comment_reply" | "request_status_changed" | "post_like" | "weekly_reward";
+	message: string;
+	path: string | null;
+	read_at: string | null;
+	created_at: string;
+};
 export const {
 	useGetAccountOperationsHistoryQuery,
 	useGetAccountOperationsSummaryQuery,
@@ -5382,6 +5334,8 @@ export const {
 	usePatchDonutsSchedulersByIdMutation,
 	useDeleteDonutsSchedulersByIdMutation,
 	useGetStatusQuery,
+	useGetSystemNotificationsQuery,
+	usePatchSystemNotificationsByIdReadMutation,
 	useGetTelegramChatQuery,
 	usePatchTenantPluginsByIdMutation,
 	usePostTenantsByTenantNameJoinMutation,
