@@ -10,8 +10,9 @@ import { BntTypography } from "@/shared/ui/typography";
 
 import { useDonutUi } from "@/entities/donut";
 import { useEmployeeUi } from "@/entities/profile";
+import { requestStatusLabels } from "@/entities/request";
 
-import { AccountTypeFilter, type IAccountOperation, OperationTypeFilter, PurchaseRequestStatus } from "../model/account-operations-types";
+import { AccountTypeFilter, type IAccountOperation, OperationTypeFilter } from "../model/account-operations-types";
 
 import styles from "./account-operations-page.module.scss";
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
@@ -30,11 +31,6 @@ export function AccountOperationRow({ operation }: { operation: IAccountOperatio
 	const hasFromProfile = Boolean(profile?.id && profile.name);
 	const hasDetails = operation.purchaseStatus !== undefined || hasFromProfile || Boolean(operation.description);
 	const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
-	const purchaseStatusPresenter: Record<PurchaseRequestStatus, string> = {
-		[PurchaseRequestStatus.new]: t(texts_r.request_new, { capitalize: true }),
-		[PurchaseRequestStatus.processing]: t(texts_r.request_processing, { capitalize: true }),
-		[PurchaseRequestStatus.received]: t(texts_r.request_received, { capitalize: true }),
-	};
 
 	const handleProductClick = () => {
 		if (product) showDonut(product.id);
@@ -72,7 +68,7 @@ export function AccountOperationRow({ operation }: { operation: IAccountOperatio
 			</div>
 			{hasDetails ? (
 				<div className={styles.operationDetails}>
-					{operation.purchaseStatus !== undefined ? <BntChip className={styles.operationStatus} label={purchaseStatusPresenter[operation.purchaseStatus]} size="small" /> : null}
+					{operation.purchaseStatus !== undefined ? <BntChip className={styles.operationStatus} label={t(requestStatusLabels[operation.purchaseStatus], { capitalize: true })} size="small" /> : null}
 					{profile?.id && profile.name ? (
 						<BntTransparentButton className={styles.operationDetail} onClick={handleProfileClick}>
 							{directionText} {profile.name}

@@ -1,4 +1,7 @@
 export enum texts_n {
+	no_notifications = "no notifications",
+	notifications_loading_error = "notifications loading error",
+	notification_target_unavailable = "notification target unavailable",
 	no_operations = "no operations",
 	not_active = "not active",
 	name = "name",

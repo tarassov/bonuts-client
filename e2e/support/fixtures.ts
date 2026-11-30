@@ -11,6 +11,7 @@ export const test = base.extend<TFixtures>({
 		async ({ context }, use, testInfo) => {
 			const api = new ApiMock(context, (message) => base.abort(message));
 			await api.install();
+			api.mock("GET", "/system_notifications", { body: { data: [], unread_count: 0, next_before_id: null } });
 			api.mock("GET", "/profile", { body: PROFILE_RESPONSE });
 			api.mock("GET", "/tenants", { body: DASHBOARD_TENANTS_RESPONSE });
 			api.mock("GET", "/tenant/current", { body: TENANT_RESPONSE });

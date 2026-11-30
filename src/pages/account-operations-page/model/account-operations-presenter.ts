@@ -1,3 +1,5 @@
+import { isPurchaseRequestStatus } from "@/entities/request";
+
 import {
 	AccountTypeFilter,
 	type IAccountOperation,
@@ -5,9 +7,7 @@ import {
 	type IAccountOperationsSummary,
 	OperationPeriod,
 	OperationTypeFilter,
-	PurchaseRequestStatus,
 	type TAccountOperationApiItem,
-	type TAccountOperationPurchase,
 	type TAccountOperationsSummaryApi,
 } from "./account-operations-types";
 
@@ -24,12 +24,6 @@ const operationTypeByApiValue: Record<TAccountOperationApiItem["operation_type"]
 	other: OperationTypeFilter.all,
 };
 
-const purchaseStatusByApiValue: Record<TAccountOperationPurchase["status"], PurchaseRequestStatus> = {
-	0: PurchaseRequestStatus.new,
-	1: PurchaseRequestStatus.processing,
-	2: PurchaseRequestStatus.received,
-};
-
 const presentProduct = (purchase: TAccountOperationApiItem["purchase"]): IAccountOperation["product"] => {
 	if (!purchase?.product_name) return undefined;
 
@@ -39,6 +33,7 @@ const presentProduct = (purchase: TAccountOperationApiItem["purchase"]): IAccoun
 export const presentAccountOperations = (data: TAccountOperationApiItem[] = []): IAccountOperation[] =>
 	data.map((item) => {
 		const product = presentProduct(item.purchase);
+		const purchaseStatus = item.purchase?.status;
 
 		return {
 			accountType: accountTypeByApiValue[item.account_type],
@@ -49,7 +44,7 @@ export const presentAccountOperations = (data: TAccountOperationApiItem[] = []):
 			id: item.id,
 			operationType: operationTypeByApiValue[item.operation_type],
 			product,
-			purchaseStatus: item.purchase ? purchaseStatusByApiValue[item.purchase.status] : undefined,
+			purchaseStatus: isPurchaseRequestStatus(purchaseStatus) ? purchaseStatus : undefined,
 			title: product?.name || item.comment || item.from_profile?.name || "—",
 			direction: item.direction,
 		};

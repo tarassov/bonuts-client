@@ -1,0 +1,47 @@
+.row {
+	display: flex;
+	align-items: stretch;
+	padding-inline-end: 8px;
+}
+
+.content {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	gap: 12px;
+	padding: 12px;
+	align-items: center;
+	text-align: start;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: -2px;
+	}
+}
+
+.icon {
+	display: grid;
+	flex: 0 0 36px;
+	height: 36px;
+	place-items: center;
+	border-radius: 12px;
+}
+
+.message {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+}
+
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
