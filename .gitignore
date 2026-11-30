@@ -52,5 +52,8 @@ signing-key-info.txt
 # Claude Code local settings
 /.claude/settings.local.json
 
+# Local Stitch exports
+/.stitch/
+
 # Historical local Cypress screenshots
 /cypress/screenshots
