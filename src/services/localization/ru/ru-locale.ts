@@ -40,7 +40,9 @@ export const ruLocale = {
 		[texts_b.back_to_top]: "Наверх",
 		[texts_m.month_of_publication]: "Месяц публикации",
 		[texts_t.today]: "Сегодня",
+		[texts_t.today_at_time]: "Сегодня в {{time}}",
 		[texts_y.yesterday]: "Вчера",
+		[texts_y.yesterday_at_time]: "Вчера в {{time}}",
 
 		[texts_c.close_search]: "Закрыть поиск",
 		[texts_g.go_to_store]: "В магазин",

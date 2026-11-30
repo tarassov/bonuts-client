@@ -1,5 +1,6 @@
 export enum texts_t {
 	today = "today",
+	today_at_time = "today at time",
 	this_year = "this year",
 	team_star = "team star",
 	team_birthday_description = "team birthday description",

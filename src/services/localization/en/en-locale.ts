@@ -37,7 +37,9 @@ export const enLocale = {
 		[texts_b.back_to_top]: "Back to top",
 		[texts_m.month_of_publication]: "Publication month",
 		[texts_t.today]: "Today",
+		[texts_t.today_at_time]: "Today at {{time}}",
 		[texts_y.yesterday]: "Yesterday",
+		[texts_y.yesterday_at_time]: "Yesterday at {{time}}",
 
 		[texts_c.close_search]: "Close search",
 		[texts_g.go_to_store]: "Shop",
