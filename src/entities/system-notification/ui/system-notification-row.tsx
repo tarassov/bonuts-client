@@ -3,6 +3,8 @@ import { ChatBubbleOutlineRounded, CheckRounded, ChevronRightRounded, DonutLarge
 import { Box, ButtonBase, IconButton, Typography } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
 
+import { useRelativeDateLabel } from "@/shared/lib/date";
+
 import { getNotificationDestination, type TNotificationDestination } from "../model/notification-destination";
 
 import styles from "./system-notification-row.module.scss";
@@ -33,7 +35,7 @@ type TSystemNotificationRowProps = {
 	notification: SystemNotification;
 	isMarkingRead: boolean;
 	onMarkRead: (id: number) => void;
-	onOpen: (destination: TNotificationDestination) => void;
+	onOpen: (destination: TNotificationDestination, unreadNotificationId?: number) => void;
 };
 
 export function SystemNotificationRow({ notification, isMarkingRead, onMarkRead, onOpen }: TSystemNotificationRowProps) {
@@ -43,7 +45,13 @@ export function SystemNotificationRow({ notification, isMarkingRead, onMarkRead,
 	const isUnread = !read_at;
 	const destination = getNotificationDestination(path);
 	const date = new Date(created_at);
+	const dateLabel = useRelativeDateLabel(date);
 	const label = isUnread ? t(texts_u.unread_notification) : undefined;
+
+	function openNotification() {
+		if (destination) onOpen(destination, isUnread ? id : undefined);
+	}
+
 	const content = (
 		<>
 			<NotificationIcon className={styles.icon} tone={tone} aria-hidden="true">
@@ -54,7 +62,7 @@ export function SystemNotificationRow({ notification, isMarkingRead, onMarkRead,
 					{message}
 				</Typography>
 				<Typography component="time" dateTime={created_at} title={date.toLocaleString()} color="text.secondary" variant="caption">
-					{date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+					{dateLabel}
 				</Typography>
 			</Box>
 			{destination && <ChevronRightRounded color="action" fontSize="small" />}
@@ -64,11 +72,11 @@ export function SystemNotificationRow({ notification, isMarkingRead, onMarkRead,
 	return (
 		<NotificationItem className={styles.row} isUnread={isUnread}>
 			{destination?.kind === "event" ? (
-				<ButtonBase component={Link} to={destination.href} className={styles.content} onClick={() => onOpen(destination)}>
+				<ButtonBase component={Link} to={destination.href} className={styles.content} onClick={openNotification}>
 					{content}
 				</ButtonBase>
 			) : destination ? (
-				<ButtonBase className={styles.content} onClick={() => onOpen(destination)}>
+				<ButtonBase className={styles.content} onClick={openNotification}>
 					{content}
 				</ButtonBase>
 			) : (

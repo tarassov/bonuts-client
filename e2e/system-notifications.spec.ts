@@ -1,4 +1,4 @@
-import { mockDashboard } from "./support/dashboard-page";
+import { DASHBOARD_EVENTS_RESPONSE, mockDashboard } from "./support/dashboard-page";
 import { expect, test, viewports, visitAuthorized } from "./support/fixtures";
 import { TENANT_RESPONSE } from "./support/fixtures/tenant-response";
 
@@ -20,7 +20,54 @@ const notification = {
 
 for (const viewport of viewports) {
 	test.describe(viewport.name, () => {
-		test.use({ viewport });
+		test.use({ viewport, timezoneId: "Europe/Moscow" });
+
+		test("marks an unread notification when following its event link", async ({ page, api }) => {
+			mockDashboard(api);
+			const eventNotification = { ...notification, kind: "donuts_received", path: "/event/101" };
+			let readAt: string | null = null;
+			api.mock("GET", "/system_notifications", () => ({
+				body: { data: [{ ...eventNotification, read_at: readAt }], unread_count: readAt ? 0 : 1, next_before_id: null },
+			}));
+			api.mock("PATCH", "/system_notifications/12/read", (request) => {
+				expectRequestTenant(request.url());
+				readAt = notification.created_at;
+				return { body: { data: { ...eventNotification, read_at: readAt } } };
+			});
+			api.mock("GET", "/events/101", { body: { data: DASHBOARD_EVENTS_RESPONSE.data[0] } });
+
+			await visitAuthorized(page, "/", { locale: "ru" });
+			await page.getByRole("button", { name: "Уведомления (1)", exact: true }).click();
+			await page.getByRole("link", { name: new RegExp(eventNotification.message) }).click();
+
+			await expect(page).toHaveURL(/\/event\/101$/);
+			await expect.poll(() => api.calls("PATCH", "/system_notifications/12/read").length).toBe(1);
+		});
+
+		test("shows notification dates relative to the local calendar day", async ({ page, api }) => {
+			mockDashboard(api);
+			await page.clock.setFixedTime(new Date("2026-10-22T21:15:00Z"));
+			await page.routeWebSocket(/\/cable$/, (socket) => {
+				socket.send(JSON.stringify({ type: "welcome" }));
+			});
+			api.mock("GET", "/system_notifications", {
+				body: {
+					data: [
+						{ ...notification, id: 14, created_at: "2026-10-22T21:00:00Z" },
+						{ ...notification, id: 13, created_at: "2026-10-22T12:00:00Z" },
+						{ ...notification, created_at: "2026-10-20T12:00:00Z" },
+					],
+					unread_count: 3,
+					next_before_id: null,
+				},
+			});
+
+			await visitAuthorized(page, "/", { locale: "ru" });
+			await page.getByRole("button", { name: "Уведомления (3)", exact: true }).click();
+
+			const panel = page.getByRole("dialog", { name: "Уведомления" });
+			await expect(panel.locator("time")).toHaveText(["Сегодня в 00:00", "Вчера в 15:00", "20 октября"]);
+		});
 
 		test("marks a non-link notification read while a stale refresh is in flight", async ({ page, api }) => {
 			mockDashboard(api);
@@ -138,16 +185,23 @@ test("refreshes loaded notifications when another tab marks one read", async ({ 
 
 test("opens a request for an employee and shows the comments on a profile photo", async ({ page, api }) => {
 	mockDashboard(api);
+	const requestNotification = { ...notification, id: 14, kind: "request_status_changed", path: "requests/21", message: "Изменился статус запроса «Сертификат»" };
+	const photoNotification = { ...notification, id: 13, kind: "comment_reply", path: "profile_pictures/4", message: "Новый ответ на комментарий от Анны" };
+	const notifications = [requestNotification, photoNotification];
+	const readIds = new Set<number>();
+	for (const row of notifications) {
+		api.mock("PATCH", `/system_notifications/${row.id}/read`, (request) => {
+			expectRequestTenant(request.url());
+			readIds.add(row.id);
+			return { body: { data: { ...row, read_at: row.created_at } } };
+		});
+	}
 	api.mock("GET", "/system_notifications", (request) => {
 		expectRequestTenant(request.url());
-
 		return {
 			body: {
-				data: [
-					{ ...notification, id: 14, kind: "request_status_changed", path: "requests/21", message: "Изменился статус запроса «Сертификат»" },
-					{ ...notification, id: 13, kind: "comment_reply", path: "profile_pictures/4", message: "Новый ответ на комментарий от Анны" },
-				],
-				unread_count: 2,
+				data: notifications.map((row) => ({ ...row, read_at: readIds.has(row.id) ? row.created_at : null })),
+				unread_count: notifications.length - readIds.size,
 				next_before_id: null,
 			},
 		};
@@ -176,7 +230,8 @@ test("opens a request for an employee and shows the comments on a profile photo"
 	const request = page.getByRole("dialog", { name: "Сертификат" });
 	await expect(request.getByText("В обработке")).toBeVisible();
 	await request.getByRole("button", { name: "Закрыть" }).click();
-	await bell.click();
+	await page.getByRole("button", { name: "Уведомления (1)", exact: true }).click();
 	await page.getByRole("button", { name: /Новый ответ на комментарий/ }).click();
 	await expect(page.getByText("Спасибо за фото!")).toBeVisible();
+	await expect.poll(() => api.calls("PATCH", "/system_notifications/13/read").length).toBe(1);
 });

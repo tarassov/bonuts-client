@@ -40,7 +40,9 @@ export const kkLocale = {
 		[texts_b.back_to_top]: "Жоғары",
 		[texts_m.month_of_publication]: "Жарияланған ай",
 		[texts_t.today]: "Бүгін",
+		[texts_t.today_at_time]: "Бүгін, {{time}}",
 		[texts_y.yesterday]: "Кеше",
+		[texts_y.yesterday_at_time]: "Кеше, {{time}}",
 
 		[texts_c.close_search]: "Іздеуді жабу",
 		[texts_g.go_to_store]: "Дүкенге",
