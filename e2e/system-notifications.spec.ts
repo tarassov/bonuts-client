@@ -1,5 +1,13 @@
 import { mockDashboard } from "./support/dashboard-page";
 import { expect, test, viewports, visitAuthorized } from "./support/fixtures";
+import { TENANT_RESPONSE } from "./support/fixtures/tenant-response";
+
+const expectedTenant = TENANT_RESPONSE.data.attributes.name;
+const expectedSubscription = { channel: "SystemNotificationsChannel", tenant: expectedTenant };
+
+function expectRequestTenant(url: string) {
+	expect(new URL(url).searchParams.getAll("tenant"), "Request tenant").toEqual([expectedTenant]);
+}
 
 const notification = {
 	id: 12,
@@ -14,35 +22,65 @@ for (const viewport of viewports) {
 	test.describe(viewport.name, () => {
 		test.use({ viewport });
 
-		test("shows the unread count, opens a non-link row and marks it read", async ({ page, api }) => {
+		test("marks a non-link notification read while a stale refresh is in flight", async ({ page, api }) => {
 			mockDashboard(api);
 			let readAt: string | null = null;
-			api.mock("GET", "/system_notifications", () => ({
-				body: { data: [{ ...notification, read_at: readAt }], unread_count: readAt ? 0 : 1, next_before_id: null },
-			}));
-			api.mock("PATCH", "/system_notifications/12/read", () => {
+			let releaseRefresh!: VoidFunction;
+			const pendingRefresh = new Promise<void>((resolve) => {
+				releaseRefresh = resolve;
+			});
+			let hasConfirmedSubscription = false;
+			await page.routeWebSocket(/\/cable$/, (socket) => {
+				socket.send(JSON.stringify({ type: "welcome" }));
+				socket.onMessage((raw) => {
+					const message = JSON.parse(String(raw));
+					if (message.command !== "subscribe") return;
+
+					expect(JSON.parse(message.identifier)).toEqual(expectedSubscription);
+					if (hasConfirmedSubscription) return;
+
+					hasConfirmedSubscription = true;
+					socket.send(JSON.stringify({ type: "confirm_subscription", identifier: message.identifier }));
+				});
+			});
+			api.mock("GET", "/system_notifications", async (request) => {
+				expectRequestTenant(request.url());
+				const body = { data: [{ ...notification, read_at: readAt }], unread_count: readAt ? 0 : 1, next_before_id: null };
+				if (api.calls("GET", "/system_notifications").length === 2) await pendingRefresh;
+
+				return { body };
+			});
+			api.mock("PATCH", "/system_notifications/12/read", (request) => {
+				expectRequestTenant(request.url());
 				readAt = notification.created_at;
 				return { body: { data: { ...notification, read_at: readAt } } };
 			});
-			await visitAuthorized(page, "/", { locale: "ru" });
 			const bell = page.getByRole("button", { name: "Уведомления (1)", exact: true });
-			await bell.click();
 			const panel = page.getByRole("dialog", { name: "Уведомления" });
-			await expect(panel.getByText(notification.message)).toBeVisible();
-			await expect(panel.getByRole("link")).toHaveCount(0);
-			await panel.getByRole("button", { name: "Отметить как прочитанное" }).click();
-			await expect(panel.getByRole("button", { name: "Отметить как прочитанное" })).toHaveCount(0);
-			await expect.poll(() => api.calls("PATCH", "/system_notifications/12/read").length).toBe(1);
+			const markAsRead = panel.getByRole("button", { name: "Отметить как прочитанное" });
+			try {
+				await visitAuthorized(page, "/", { locale: "ru" });
+				await bell.click();
+				await expect(panel.getByText(notification.message)).toBeVisible();
+				await expect(panel.getByRole("link")).toHaveCount(0);
+				await expect.poll(() => api.calls("GET", "/system_notifications").length).toBe(2);
+				await markAsRead.click();
+				await expect(markAsRead).toHaveCount(0);
+			} finally {
+				releaseRefresh();
+			}
 			await page.keyboard.press("Escape");
 			await expect(panel).toBeHidden();
 			await expect(page.getByRole("button", { name: "Уведомления", exact: true })).toBeFocused();
+			expect(api.calls("PATCH", "/system_notifications/12/read")).toHaveLength(1);
 		});
 	});
 }
 
-test("refreshes on cable delivery and requests the next cursor when it enters view", async ({ page, api }) => {
+test("refreshes loaded notifications when another tab marks one read", async ({ page, api }) => {
 	mockDashboard(api);
-	let unread = false;
+	let hasNotifications = false;
+	let olderReadAt: string | null = null;
 	let broadcast: VoidFunction | undefined;
 	await page.routeWebSocket(/\/cable$/, (socket) => {
 		socket.send(JSON.stringify({ type: "welcome" }));
@@ -50,51 +88,86 @@ test("refreshes on cable delivery and requests the next cursor when it enters vi
 			const message = JSON.parse(String(raw));
 			if (message.command !== "subscribe") return;
 
+			expect(JSON.parse(message.identifier)).toEqual(expectedSubscription);
 			socket.send(JSON.stringify({ type: "confirm_subscription", identifier: message.identifier }));
 			broadcast = () => socket.send(JSON.stringify({ identifier: message.identifier, message: { data: notification } }));
 		});
 	});
 	api.mock("GET", "/system_notifications", (request) => {
+		expectRequestTenant(request.url());
 		const isOlder = new URL(request.url()).searchParams.get("before_id") === "12";
 		if (isOlder) {
-			return { body: { data: [{ ...notification, id: 11, message: "Предыдущее уведомление", read_at: notification.created_at }], unread_count: 1, next_before_id: null } };
+			return { body: { data: [{ ...notification, id: 11, message: "Предыдущее уведомление", read_at: olderReadAt }], unread_count: olderReadAt ? 0 : 1, next_before_id: null } };
 		}
 
-		return { body: { data: unread ? [notification] : [], unread_count: unread ? 1 : 0, next_before_id: unread ? 12 : null } };
+		return {
+			body: {
+				data: hasNotifications ? [{ ...notification, read_at: notification.created_at }] : [],
+				unread_count: hasNotifications && !olderReadAt ? 1 : 0,
+				next_before_id: hasNotifications ? 12 : null,
+			},
+		};
 	});
 	await visitAuthorized(page, "/", { locale: "ru" });
 	await page.getByRole("button", { name: "Уведомления", exact: true }).click();
 	await expect(page.getByText("Пока нет уведомлений")).toBeVisible();
 	await expect.poll(() => api.calls("GET", "/system_notifications").length).toBeGreaterThan(1);
-	unread = true;
+	hasNotifications = true;
 	broadcast?.();
 	const panel = page.getByRole("dialog", { name: "Уведомления" });
 	await expect(panel.getByText(notification.message)).toBeVisible();
 	await expect(panel.getByText("Предыдущее уведомление")).toBeVisible();
+	const markAsRead = panel.getByRole("button", { name: "Отметить как прочитанное" });
+	await expect(markAsRead).toHaveCount(1);
+
+	await page.keyboard.press("Escape");
+	await expect(panel).toBeHidden();
+	const historyRequests = () => api.calls("GET", "/system_notifications").filter((request) => new URL(request.url()).searchParams.has("before_id"));
+	const loadedPageCount = historyRequests().length;
+	olderReadAt = notification.created_at;
+	broadcast?.();
+
+	const bell = page.getByRole("button", { name: "Уведомления", exact: true });
+	await expect(bell).toBeVisible();
+	expect(historyRequests()).toHaveLength(loadedPageCount);
+	await bell.click();
+	await expect(panel.getByText("Предыдущее уведомление")).toBeVisible();
+	await expect(markAsRead).toHaveCount(0);
+	expect(historyRequests()).toHaveLength(loadedPageCount + 1);
 });
 
 test("opens a request for an employee and shows the comments on a profile photo", async ({ page, api }) => {
 	mockDashboard(api);
-	api.mock("GET", "/system_notifications", {
-		body: {
-			data: [
-				{ ...notification, id: 14, kind: "request_status_changed", path: "requests/21", message: "Изменился статус запроса «Сертификат»" },
-				{ ...notification, id: 13, kind: "comment_reply", path: "profile_pictures/4", message: "Новый ответ на комментарий от Анны" },
-			],
-			unread_count: 2,
-			next_before_id: null,
-		},
-	});
-	api.mock("GET", "/requests/21", {
-		body: { data: { id: "21", attributes: { donut_name: "Сертификат", name: "Tony Stark", status: 1, created_at: notification.created_at } } },
-	});
-	api.mock("GET", "/profile_pictures/4", {
-		body: {
-			data: {
-				image: { url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", preview: { url: null }, thumb: { url: null } },
-				comments: [{ id: 23, user_name: "Анна", content: "Спасибо за фото!" }],
+	api.mock("GET", "/system_notifications", (request) => {
+		expectRequestTenant(request.url());
+
+		return {
+			body: {
+				data: [
+					{ ...notification, id: 14, kind: "request_status_changed", path: "requests/21", message: "Изменился статус запроса «Сертификат»" },
+					{ ...notification, id: 13, kind: "comment_reply", path: "profile_pictures/4", message: "Новый ответ на комментарий от Анны" },
+				],
+				unread_count: 2,
+				next_before_id: null,
 			},
-		},
+		};
+	});
+	api.mock("GET", "/requests/21", (request) => {
+		expectRequestTenant(request.url());
+
+		return { body: { data: { id: "21", attributes: { donut_name: "Сертификат", name: "Tony Stark", status: 1, created_at: notification.created_at } } } };
+	});
+	api.mock("GET", "/profile_pictures/4", (request) => {
+		expectRequestTenant(request.url());
+
+		return {
+			body: {
+				data: {
+					image: { url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", preview: { url: null }, thumb: { url: null } },
+					comments: [{ id: 23, user_name: "Анна", content: "Спасибо за фото!" }],
+				},
+			},
+		};
 	});
 	await visitAuthorized(page, "/", { locale: "ru" });
 	const bell = page.getByRole("button", { name: "Уведомления (2)", exact: true });

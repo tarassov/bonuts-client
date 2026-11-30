@@ -1,94 +1,77 @@
 import { useEffect, useRef, useState } from "react";
 
-import { subscribeToNotifications } from "../api/subscribe-to-notifications";
+import { type SystemNotification, useGetSystemNotificationsQuery, useLazyGetSystemNotificationsQuery, usePatchSystemNotificationsByIdReadMutation } from "@/entities/system-notification";
 
-import { bonutsApi, type SystemNotification, useGetSystemNotificationsQuery, usePatchSystemNotificationsByIdReadMutation } from "@/services/api/bonuts-api";
-import { useAppDispatch } from "@/services/redux/store/store";
+interface IOlderPage {
+	rows: SystemNotification[];
+	next: number | null;
+	refreshedAt: number | undefined;
+}
 
 function mergeRows(...groups: SystemNotification[][]): SystemNotification[] {
 	return [...new Map(groups.flat().map((row) => [row.id, row])).values()].sort((first, second) => second.id - first.id);
 }
 
-export function useSystemNotifications(tenant: string) {
-	const dispatch = useAppDispatch();
-	const { currentData: firstPage, isError, isFetching, refetch } = useGetSystemNotificationsQuery({ tenant }, { pollingInterval: 60000, refetchOnMountOrArgChange: true });
-	const [fetchPage] = bonutsApi.endpoints.getSystemNotifications.useLazyQuery();
+export function useSystemNotifications(tenant: string, isOpen: boolean) {
+	const { currentData: firstPage, fulfilledTimeStamp, isError, isFetching, refetch } = useGetSystemNotificationsQuery({ tenant }, { pollingInterval: 60000, refetchOnMountOrArgChange: true });
+	const [fetchPage] = useLazyGetSystemNotificationsQuery();
+	const [refreshPage] = useLazyGetSystemNotificationsQuery();
 	const [markRead] = usePatchSystemNotificationsByIdReadMutation();
-	const [olderPage, setOlderPage] = useState<{ rows: SystemNotification[]; next: number | null }>();
+	const [olderPage, setOlderPage] = useState<IOlderPage>();
 	const [isLoadingMore, setIsLoadingMore] = useState(false);
 	const [hasPageError, setHasPageError] = useState(false);
 	const [hasReadError, setHasReadError] = useState(false);
 	const [pendingReads, setPendingReads] = useState<number[]>([]);
 	const pendingReadIds = useRef(new Set<number>());
-	const latestFirstPage = useRef(firstPage);
-	const queueRefresh = useRef<VoidFunction | null>(null);
 	const pageRequest = useRef<ReturnType<typeof fetchPage> | null>(null);
 	const next = olderPage ? olderPage.next : firstPage?.next_before_id;
 	const rows = mergeRows(olderPage?.rows ?? [], firstPage?.data ?? []);
 
 	useEffect(() => {
-		let isActive = true;
-		let isRefreshing = false;
-		let isRefreshQueued = false;
-		let refreshTimer: ReturnType<typeof setTimeout> | undefined;
-		const refresh = () => {
-			if (!isActive || refreshTimer) return;
-			if (isRefreshing) {
-				isRefreshQueued = true;
-				return;
-			}
-			refreshTimer = setTimeout(() => {
-				refreshTimer = undefined;
-				isRefreshing = true;
-				refetch().finally(() => {
-					isRefreshing = false;
-					if (isRefreshQueued) {
-						isRefreshQueued = false;
-						refresh();
-					}
-				});
-			}, 150);
+		return () => {
+			pageRequest.current?.abort();
 		};
-		queueRefresh.current = refresh;
-		const unsubscribe = subscribeToNotifications(tenant, refresh);
+	}, []);
+
+	useEffect(() => {
+		if (!isOpen || !firstPage || !olderPage || isLoadingMore || olderPage.refreshedAt === fulfilledTimeStamp) return;
+
+		const oldestLoadedId = olderPage.rows.at(-1)?.id;
+		const { data: firstRows, next_before_id: firstCursor } = firstPage;
+		let isActive = true;
+
+		async function refreshOlderPages() {
+			let nextCursor = firstCursor;
+			const refreshedRows: SystemNotification[] = [];
+
+			try {
+				// Start at the fresh cursor so rows displaced by new arrivals are refreshed too.
+				while (nextCursor && oldestLoadedId !== undefined && nextCursor > oldestLoadedId) {
+					const request = refreshPage({ tenant, beforeId: nextCursor });
+					// biome-ignore lint/performance/noAwaitInLoops: Each response provides the next cursor.
+					const page = await request.unwrap();
+					if (!isActive) return;
+
+					refreshedRows.push(...page.data);
+					if (page.next_before_id !== null && page.next_before_id >= nextCursor) return;
+					nextCursor = page.next_before_id;
+				}
+
+				setOlderPage((current) => (current === olderPage ? { rows: mergeRows(refreshedRows, firstRows), next: nextCursor, refreshedAt: fulfilledTimeStamp } : current));
+			} catch {
+				// Keep the loaded rows and retry on the next successful first-page refresh.
+			}
+		}
+
+		refreshOlderPages();
 
 		return () => {
 			isActive = false;
-			clearTimeout(refreshTimer);
-			unsubscribe();
-			pageRequest.current?.abort();
 		};
-	}, [refetch, tenant]);
-
-	useEffect(() => {
-		const previous = latestFirstPage.current;
-		latestFirstPage.current = firstPage;
-		if (!previous?.data.length || !firstPage?.data.length || previous === firstPage) return;
-
-		const oldestId = firstPage.data.at(-1)?.id ?? 0;
-		if (oldestId > previous.data[0].id) {
-			pageRequest.current?.abort();
-			pageRequest.current = null;
-			setIsLoadingMore(false);
-			setHasPageError(false);
-			setOlderPage(undefined);
-			return;
-		}
-
-		setOlderPage(
-			(page) =>
-				page && {
-					...page,
-					rows: mergeRows(
-						page.rows,
-						previous.data.filter((row) => row.id < oldestId)
-					),
-				}
-		);
-	}, [firstPage]);
+	}, [firstPage, fulfilledTimeStamp, isLoadingMore, isOpen, olderPage, refreshPage, tenant]);
 
 	async function loadMore() {
-		if (!next || pageRequest.current) return;
+		if (!isOpen || !next || pageRequest.current) return;
 
 		setHasPageError(false);
 		setIsLoadingMore(true);
@@ -100,8 +83,9 @@ export function useSystemNotifications(tenant: string) {
 			const page = await request.unwrap();
 			if (pageRequest.current !== request) return;
 			setOlderPage((previous) => ({
-				rows: mergeRows(page.data, previous?.rows ?? firstRows),
+				rows: mergeRows(previous?.rows ?? firstRows, page.data),
 				next: page.next_before_id,
+				refreshedAt: previous ? previous.refreshedAt : fulfilledTimeStamp,
 			}));
 		} catch {
 			if (pageRequest.current === request) setHasPageError(true);
@@ -122,14 +106,7 @@ export function useSystemNotifications(tenant: string) {
 
 		try {
 			const { data: readRow } = await markRead({ tenant, id }).unwrap();
-			dispatch(
-				bonutsApi.util.updateQueryData("getSystemNotifications", { tenant }, (page) => {
-					const index = page.data.findIndex((row) => row.id === id);
-					if (index !== -1) page.data[index] = readRow;
-				})
-			);
 			setOlderPage((page) => page && { ...page, rows: page.rows.map((row) => (row.id === id ? readRow : row)) });
-			queueRefresh.current?.();
 		} catch {
 			setHasReadError(true);
 		} finally {

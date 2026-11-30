@@ -19,10 +19,10 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 	const closeButton = useRef<HTMLButtonElement>(null);
 	const [anchor, setAnchor] = useState<{ button: HTMLElement; locationKey: string } | null>(null);
 	const [target, setTarget] = useState<Exclude<TNotificationDestination, { kind: "event" }> | null>(null);
-	const feed = useSystemNotifications(tenant);
 	const anchorEl = anchor?.locationKey === location.key ? anchor.button : null;
 	const label = t(texts_n.notifications, { capitalize: true });
 	const isOpen = Boolean(anchorEl);
+	const feed = useSystemNotifications(tenant, isOpen);
 	const accessibleLabel = feed.unreadCount ? `${label} (${feed.unreadCount})` : label;
 
 	function toggle(event: MouseEvent<HTMLElement>) {

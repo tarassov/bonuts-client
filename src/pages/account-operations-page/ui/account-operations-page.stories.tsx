@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 
-import { AccountTypeFilter, type IAccountOperation, OperationPeriod, OperationTypeFilter, PurchaseRequestStatus } from "../model/account-operations-types";
+import { PurchaseRequestStatus } from "@/entities/request";
+
+import { AccountTypeFilter, type IAccountOperation, OperationPeriod, OperationTypeFilter } from "../model/account-operations-types";
 
 import { AccountOperationsView } from "./account-operations-view";
 

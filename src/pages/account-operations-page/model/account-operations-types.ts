@@ -1,4 +1,5 @@
 import { AccountType } from "@/entities/account";
+import type { PurchaseRequestStatus } from "@/entities/request";
 
 import type { GetAccountOperationsHistoryApiResponse, GetAccountOperationsSummaryApiResponse } from "@/services/api/bonuts-api";
 
@@ -9,8 +10,6 @@ export type TAccountOperationApiItem = GetAccountOperationsHistoryApiResponse["d
 export type TAccountOperationsSummaryApi = GetAccountOperationsSummaryApiResponse["data"];
 
 export type TAccountOperationProfile = NonNullable<TAccountOperationApiItem["from_profile"]>;
-
-export type TAccountOperationPurchase = NonNullable<TAccountOperationApiItem["purchase"]>;
 
 export enum AccountTypeFilter {
 	all = "all",
@@ -23,12 +22,6 @@ export enum OperationTypeFilter {
 	purchase = "purchase",
 	refund = "refund",
 	recognition = "transfer",
-}
-
-export enum PurchaseRequestStatus {
-	new = 0,
-	processing = 1,
-	received = 2,
 }
 
 /** Names of the filters kept in the search string of the account operations page. */
