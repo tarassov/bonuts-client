@@ -10,7 +10,7 @@ import { texts_c, texts_v } from "services/localization/texts";
 
 import { storage } from "@/shared/lib/localStorage";
 import { isBlank } from "@/shared/lib/type-guards";
-import { persistAuthSession } from "@/shared/model/auth";
+import { SESSION_LOGIN_HEADERS } from "@/shared/model/auth";
 import { BntButton } from "@/shared/ui/buttons";
 import { BonutsWordmarkPng as headerLogo } from "@/shared/ui/icons";
 
@@ -86,14 +86,12 @@ export const VkCallback = ({ params }: { params: TVkResponse }) => {
 
 		if (isVkConnectPayload(params, codeVerifier)) {
 			const body = snakeCase({ ...params, codeVerifier, redirectUrl: VK_REDIRECT_URI });
-			const submitVkAuth = authFlow === VKAuthFlow.Login ? loginWithVk({ body: body as PostVkLoginApiArg["body"] }) : connectVk({ body: body as PostVkConnectApiArg["body"] });
+			const submitVkAuth =
+				authFlow === VKAuthFlow.Login ? loginWithVk({ ...SESSION_LOGIN_HEADERS, body: body as PostVkLoginApiArg["body"] }) : connectVk({ body: body as PostVkConnectApiArg["body"] });
 
 			submitVkAuth
 				.unwrap()
-				.then((response) => {
-					if (authFlow === VKAuthFlow.Login && "auth_token" in response) {
-						persistAuthSession(response);
-					}
+				.then(() => {
 					setValue(COOKIE_NAME, undefined);
 					clearVkAuthFlow();
 					postMessage({ success: true });

@@ -535,6 +535,7 @@ export const enLocale = {
 		[texts_s.share]: "Share",
 		[texts_s.show_only_mine]: "Show only mine",
 		[texts_s.sign_in]: "Sign in",
+		[texts_s.switch_account_after_session_conflict]: "You are already signed in to another account in this browser. Sign out and sign in again to switch accounts.",
 		[texts_s.sign_up]: "Sign up",
 		[texts_s.sign_up_description]: "Create an account and start recognizing your colleagues’ contributions.",
 		[texts_s.soon_will_be_back]: "We'll be back soon",

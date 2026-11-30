@@ -673,6 +673,7 @@ export const ruLocale = {
 		Sign_In: "Войти",
 		[texts_s.send]: "Отправить",
 		[texts_s.sign_in]: "войти",
+		[texts_s.switch_account_after_session_conflict]: "В этом браузере уже выполнен вход в другой аккаунт. Чтобы переключиться, выйдите из него и войдите снова.",
 		[texts_s.sign_up]: "регистрация",
 		[texts_s.sign_up_description]: "Создайте аккаунт и начните замечать вклад коллег.",
 		[texts_s.soon_will_be_back]: "Он улетел, но обещал вернуться",
