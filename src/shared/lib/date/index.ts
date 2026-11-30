@@ -14,3 +14,4 @@ export * from "./time-to-seconds-from-midnight";
 export { timeToSecondsFromMidnight } from "./time-to-seconds-from-midnight";
 export * from "./use-formatted-date";
 export { useFormattedDate } from "./use-formatted-date";
+export { useRelativeDateLabel } from "./use-relative-date-label";

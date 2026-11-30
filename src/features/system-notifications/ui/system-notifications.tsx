@@ -4,6 +4,8 @@ import { useLocation } from "react-router-dom";
 import { CloseRounded, NotificationsNoneRounded, NotificationsOffOutlined } from "@mui/icons-material";
 import { Alert, Badge, Box, Button, CircularProgress, IconButton, Popover, Stack, Tooltip, Typography } from "@mui/material";
 
+import { isBlank } from "@/shared/lib/type-guards";
+
 import { SystemNotificationRow, type TNotificationDestination } from "@/entities/system-notification";
 
 import { useSystemNotifications } from "../model/use-system-notifications";
@@ -33,7 +35,8 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 		setAnchor(null);
 	}
 
-	function openTarget(destination: TNotificationDestination) {
+	function openTarget(destination: TNotificationDestination, unreadNotificationId?: number) {
+		if (!isBlank(unreadNotificationId)) feed.markAsRead(unreadNotificationId);
 		close();
 		if (destination.kind !== "event") setTarget(destination);
 	}
