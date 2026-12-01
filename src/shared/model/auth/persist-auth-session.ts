@@ -1,7 +1,7 @@
 import { storage } from "@/shared/lib/localStorage";
 
 import { resolveCurrentTenant } from "./resolve-current-tenant";
-    import { AUTH_TOKEN } from "@/constants/auth-token";
+import { AUTH_TOKEN } from "@/constants/auth-token";
 import { type BrowserSessionResponse, bonutsApi } from "@/services/api/bonuts-api";
 import { authActions } from "@/services/redux/slice/auth-slice";
 import type { AppDispatch, RootState } from "@/services/redux/store/store";

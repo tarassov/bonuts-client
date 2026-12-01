@@ -1,0 +1,10 @@
+[tools]
+node = "22"
+
+[settings]
+lockfile = true
+idiomatic_version_file_enable_tools = ["yarn"]
+
+[tasks.dev]
+description = "Start the local development server"
+run = "yarn dev"
