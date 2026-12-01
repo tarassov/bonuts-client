@@ -25,6 +25,10 @@ export default defineConfig(({ mode }) => ({
 	server: {
 		port: mode === "e2e" ? 4173 : 3002,
 		strictPort: true,
+		proxy: {
+			"/api/v1": { target: "http://127.0.0.1:3003", xfwd: true },
+			"/cable": { target: "http://127.0.0.1:3003", xfwd: true, ws: true },
+		},
 	},
 
 	resolve: {

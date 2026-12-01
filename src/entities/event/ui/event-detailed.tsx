@@ -12,7 +12,7 @@ import { useEventLogic } from "../model/use-event-logic";
 
 import { EventCardStyled } from "./event-card-styled";
 
-export function EventDetailed({ postId }: { postId?: number | string }) {
+export function EventDetailed({ postId, hasInlineComments }: { postId?: number | string; hasInlineComments?: boolean }) {
 	// loading more detailed event
 	const { post: detailedPost, isLoading } = useEventLoader(postId);
 	const { createComment } = useEventLogic();
@@ -21,6 +21,14 @@ export function EventDetailed({ postId }: { postId?: number | string }) {
 	useLoader(Modules.DetailedEvent, isLoading);
 
 	if (!detailedPost) return null;
+
+	if (hasInlineComments) {
+		return (
+			<BntStack className="width-100" alignItems="center" sx={{ px: { xs: 1, sm: 2 }, py: 2 }}>
+				<EventCardStyled key={detailedPost.id} post={detailedPost} hasLoadedComments maxWidth={760} bodyMaxHeight="none" />
+			</BntStack>
+		);
+	}
 
 	return (
 		<BntStack direction="column" className="width-100 p-4" alignItems="center" maxWidth={600} width={matchesDownSm ? undefined : 500}>

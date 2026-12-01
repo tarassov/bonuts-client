@@ -1,6 +1,6 @@
 import type { MouseEventHandler } from "react";
 import { useTranslation } from "react-i18next";
-import { Comment, Edit, Favorite } from "@mui/icons-material";
+import { ChatBubbleOutline, Comment, Edit, Favorite } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 
 import classNames from "classnames";
@@ -17,11 +17,13 @@ import type { TPost } from "@/types/model/post";
 type TEventCardActionsProps = {
 	post: TPost;
 	onLike: VoidFunction;
+	commentsExpanded?: boolean;
+	commentsId?: string;
 	onComment: VoidFunction;
 	onEdit: MouseEventHandler<HTMLButtonElement>;
 };
 
-export function EventCardActions({ post, onLike, onComment, onEdit }: TEventCardActionsProps) {
+export function EventCardActions({ post, onLike, onComment, onEdit, commentsExpanded, commentsId }: TEventCardActionsProps) {
 	const { likeable, commentable, editable, liked, likes, comments_count, date_string_utc } = post;
 	const { t } = useTranslation();
 	const likesCount = likes.length;
@@ -46,8 +48,14 @@ export function EventCardActions({ post, onLike, onComment, onEdit }: TEventCard
 			)}
 			{commentable && (
 				<BntBox className={EVENT_CARD_CLASSES.cardActionGroup}>
-					<IconButton aria-label={t(texts_c.comment) || texts_c.comment} onClick={onComment} className={EVENT_CARD_CLASSES.cardActionButton}>
-						<Comment />
+					<IconButton
+						aria-label={t(texts_c.comment) || texts_c.comment}
+						onClick={onComment}
+						aria-expanded={commentsExpanded}
+						aria-controls={commentsId}
+						className={EVENT_CARD_CLASSES.cardActionButton}
+					>
+						{commentsExpanded === undefined ? <Comment /> : <ChatBubbleOutline />}
 						<span className={EVENT_CARD_CLASSES.iconCaption}>{commentsCount}</span>
 					</IconButton>
 				</BntBox>
