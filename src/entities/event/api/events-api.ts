@@ -54,7 +54,7 @@ const eventsApiEnhanced = bonutsApi.enhanceEndpoints({
 			},
 		},
 		postEventsByIdComments: {
-			invalidatesTags: cacheByIdArgProperty("Event"),
+			invalidatesTags: (result, error, arg) => (error ? [] : cacheByIdArgProperty("Event")(result, error, arg)),
 		},
 		getEventsById: { providesTags: cacheByIdArgProperty("Event") },
 	},

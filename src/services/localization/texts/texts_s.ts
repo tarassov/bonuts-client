@@ -10,6 +10,7 @@ export enum texts_s {
 	status = "status",
 	social_newcomer = "social newcomer",
 	show_only_mine = "show only mine",
+	show_all_comments = "show all comments",
 	show_details = "show details",
 	show_password = "show password",
 	hide_details = "hide details",
