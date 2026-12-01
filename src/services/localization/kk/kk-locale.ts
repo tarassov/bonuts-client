@@ -575,6 +575,7 @@ export const kkLocale = {
 		Sign_In: "Войти",
 		[texts_s.send]: "Жіберу",
 		[texts_s.sign_in]: "кіру",
+		[texts_s.switch_account_after_session_conflict]: "Бұл браузерде басқа аккаунтқа кіріп қойғансыз. Аккаунтты ауыстыру үшін шығып, қайта кіріңіз.",
 		[texts_s.sign_up]: "тіркелу",
 		[texts_s.sign_up_description]: "Тіркелгі жасап, әріптестеріңіздің үлесін байқай бастаңыз.",
 		[texts_s.soon_will_be_back]: "Жақында қайта ораламыз",

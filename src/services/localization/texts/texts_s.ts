@@ -26,6 +26,7 @@ export enum texts_s {
 	supply_days = "supply days",
 	settings_updated = "settings updated",
 	sign_in = "sign in",
+	switch_account_after_session_conflict = "switch account after session conflict",
 	send = "send",
 	send_invitation = "send invitation",
 	send_invitation_step_title = "send invitation step title",
