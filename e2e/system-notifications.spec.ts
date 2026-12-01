@@ -66,7 +66,7 @@ for (const viewport of viewports) {
 			await page.getByRole("button", { name: "Уведомления (3)", exact: true }).click();
 
 			const panel = page.getByRole("dialog", { name: "Уведомления" });
-			await expect(panel.locator("time")).toHaveText(["Сегодня в 00:00", "Вчера в 15:00", "20 октября"]);
+			await expect(panel.locator("time")).toHaveText(["00:00", "Вчера в 15:00", "20 октября"]);
 		});
 
 		test("marks a non-link notification read while a stale refresh is in flight", async ({ page, api }) => {

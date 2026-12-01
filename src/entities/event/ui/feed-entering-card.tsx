@@ -15,7 +15,7 @@ export function FeedEnteringCard({ post, index, showInitialDrop, scrollRoot }: {
 
 	return (
 		<FeedCardEntrance ref={ref} index={index} hasInitialDrop={hasInitialDrop} isInView={inView}>
-			<EventCardStyled post={post} maxWidth={760} />
+			<EventCardStyled post={post} hasInlineComments maxWidth={760} />
 		</FeedCardEntrance>
 	);
 }

@@ -1,4 +1,5 @@
 export enum texts_w {
+	write_comment = "write a comment",
 	welcome_page_description = "welcome page description",
 	welcome_user = "welcome user",
 	welcome_donuts = "welcome donuts",

@@ -95,6 +95,12 @@ export const EventCardStyled = styled(EventCard, {
 			backgroundColor: theme.palette.action.hover,
 			"&.Mui-focusVisible": { outline: `2px solid ${theme.palette.text.secondary}`, outlineOffset: -2 },
 			"& svg": { fontSize: 18 },
+			'&[aria-expanded="true"]': {
+				color: theme.palette.primary.dark,
+				backgroundColor: alpha(theme.palette.primary.main, 0.1),
+				boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.32)}`,
+				"& .icon-caption": { color: "inherit" },
+			},
 			color: theme.palette.text.secondary,
 			transition: theme.transitions.create(["color", "opacity", "background-color"]),
 			"&:hover": {
