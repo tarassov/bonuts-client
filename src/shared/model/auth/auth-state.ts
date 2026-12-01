@@ -1,7 +1,11 @@
-export type TAuthState = {
-	token?: string;
+export type TAuthSession = {
+	userId: number;
+	csrfToken: string;
+	tenant: string;
+	legacyBearer?: string;
+};
+
+export type TAuthState = Partial<TAuthSession> & {
 	isAuthenticated: boolean;
-	isAuthenticating: boolean;
-	tenant?: string;
-	isTenantAuthenticated?: boolean;
+	isTenantAuthenticated: boolean;
 };

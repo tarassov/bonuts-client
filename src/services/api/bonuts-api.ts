@@ -61,7 +61,41 @@ const injectedRtkApi = api.injectEndpoints({
 			query: (queryArg) => ({ url: `/admin_deposit`, method: "POST", body: queryArg.body }),
 		}),
 		postBecome: build.mutation<PostBecomeApiResponse, PostBecomeApiArg>({
-			query: (queryArg) => ({ url: `/become`, method: "POST", body: queryArg.body }),
+			query: (queryArg) => ({
+				url: `/become`,
+				method: "POST",
+				body: queryArg.body,
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
+		}),
+		getSession: build.query<GetSessionApiResponse, GetSessionApiArg>({
+			query: (queryArg) => ({
+				url: `/session`,
+				headers: {
+					Origin: queryArg.origin,
+				},
+			}),
+		}),
+		deleteSession: build.mutation<DeleteSessionApiResponse, DeleteSessionApiArg>({
+			query: (queryArg) => ({
+				url: `/session`,
+				method: "DELETE",
+				headers: {
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
+		}),
+		postSessionMigrate: build.mutation<PostSessionMigrateApiResponse, PostSessionMigrateApiArg>({
+			query: (queryArg) => ({
+				url: `/session/migrate`,
+				method: "POST",
+				headers: {
+					Origin: queryArg.origin,
+				},
+			}),
 		}),
 		getCircles: build.query<GetCirclesApiResponse, GetCirclesApiArg>({
 			query: (queryArg) => ({
@@ -591,7 +625,15 @@ const injectedRtkApi = api.injectEndpoints({
 			query: (queryArg) => ({ url: `/register`, method: "POST", body: queryArg.body }),
 		}),
 		postConfirmEmail: build.mutation<PostConfirmEmailApiResponse, PostConfirmEmailApiArg>({
-			query: (queryArg) => ({ url: `/confirm_email`, method: "POST", body: queryArg.body }),
+			query: (queryArg) => ({
+				url: `/confirm_email`,
+				method: "POST",
+				body: queryArg.body,
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
 		}),
 		getConfirmEmail: build.query<GetConfirmEmailApiResponse, GetConfirmEmailApiArg>({
 			query: (queryArg) => ({
@@ -602,13 +644,34 @@ const injectedRtkApi = api.injectEndpoints({
 			}),
 		}),
 		postDemoAuthenticate: build.mutation<PostDemoAuthenticateApiResponse, PostDemoAuthenticateApiArg>({
-			query: () => ({ url: `/demo_authenticate`, method: "POST" }),
+			query: (queryArg) => ({
+				url: `/demo_authenticate`,
+				method: "POST",
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
 		}),
 		postAuthenticate: build.mutation<PostAuthenticateApiResponse, PostAuthenticateApiArg>({
-			query: (queryArg) => ({ url: `/authenticate`, method: "POST", body: queryArg.body }),
+			query: (queryArg) => ({
+				url: `/authenticate`,
+				method: "POST",
+				body: queryArg.body,
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
 		}),
 		postLogout: build.mutation<PostLogoutApiResponse, PostLogoutApiArg>({
-			query: () => ({ url: `/logout`, method: "POST" }),
+			query: (queryArg) => ({
+				url: `/logout`,
+				method: "POST",
+				headers: {
+					Origin: queryArg.origin,
+				},
+			}),
 		}),
 		postSendConfirmEmail: build.mutation<PostSendConfirmEmailApiResponse, PostSendConfirmEmailApiArg>({
 			query: (queryArg) => ({ url: `/send_confirm_email`, method: "POST", body: queryArg.body }),
@@ -628,7 +691,15 @@ const injectedRtkApi = api.injectEndpoints({
 			query: (queryArg) => ({ url: `/users/password`, method: "PUT", body: queryArg.body }),
 		}),
 		postUsersPassword: build.mutation<PostUsersPasswordApiResponse, PostUsersPasswordApiArg>({
-			query: (queryArg) => ({ url: `/users/password`, method: "POST", body: queryArg.body }),
+			query: (queryArg) => ({
+				url: `/users/password`,
+				method: "POST",
+				body: queryArg.body,
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
 		}),
 		putUserLocale: build.mutation<PutUserLocaleApiResponse, PutUserLocaleApiArg>({
 			query: (queryArg) => ({ url: `/user/locale`, method: "PUT", body: queryArg.body }),
@@ -656,7 +727,15 @@ const injectedRtkApi = api.injectEndpoints({
 			}),
 		}),
 		postVkLogin: build.mutation<PostVkLoginApiResponse, PostVkLoginApiArg>({
-			query: (queryArg) => ({ url: `/vk/login`, method: "POST", body: queryArg.body }),
+			query: (queryArg) => ({
+				url: `/vk/login`,
+				method: "POST",
+				body: queryArg.body,
+				headers: {
+					"X-Auth-Mode": queryArg["X-Auth-Mode"],
+					"X-CSRF-Token": queryArg["X-CSRF-Token"],
+				},
+			}),
 		}),
 		getVkMe: build.query<GetVkMeApiResponse, GetVkMeApiArg>({
 			query: () => ({ url: `/vk/me` }),
@@ -917,11 +996,26 @@ export type PostAdminDepositApiArg = {
 		comment: string;
 	};
 };
-export type PostBecomeApiResponse = /** status 200 Signed in as the target user */ BecomeResponse;
+export type PostBecomeApiResponse = /** status 200 Signed in as the target user */ BecomeResponse | BrowserSessionResponse;
 export type PostBecomeApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 	body: {
 		user_id: number;
 	};
+};
+export type GetSessionApiResponse = /** status 200 Active session */ BrowserSessionResponse;
+export type GetSessionApiArg = {
+	origin?: string;
+};
+export type DeleteSessionApiResponse = unknown;
+export type DeleteSessionApiArg = {
+	"X-CSRF-Token"?: string;
+};
+export type PostSessionMigrateApiResponse = unknown;
+export type PostSessionMigrateApiArg = {
+	origin?: string;
 };
 export type GetCirclesApiResponse = /** status 200 success */ {
 	data?: {
@@ -4715,10 +4809,11 @@ export type PostRegisterApiArg = {
 		password: string;
 	};
 };
-export type PostConfirmEmailApiResponse = /** status 201 success */ {
-	auth_token: string;
-};
+export type PostConfirmEmailApiResponse = /** status 201 success */ LegacyConfirmEmailResponse | BrowserSessionResponse;
 export type PostConfirmEmailApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 	body: {
 		token: string;
 	};
@@ -4746,71 +4841,26 @@ export type GetConfirmEmailApiResponse = /** status 200 receives user */ {
 export type GetConfirmEmailApiArg = {
 	token?: string;
 };
-export type PostDemoAuthenticateApiResponse = /** status 200 success */ {
-	tenants: {
-		id: number;
-		name: string;
-		caption?: string | null;
-		active: boolean;
-		created_at: string;
-		updated_at: string;
-		domain: string;
-		demo: boolean;
-		logo?: any;
-		welcome_points: number;
-		welcome_donuts: number;
-		email_notification: boolean;
-		birthday_donuts: number;
-		birthday_points: number;
-		birthday_message?: string;
-		join_to_project_donuts: number;
-		join_to_company_donuts: number;
-		join_to_project_points: number;
-		join_to_company_points: number;
-		use_departments: boolean;
-		test?: boolean;
-	}[];
-	auth_token: string;
-	username?: string | null;
-	currentTenant?: (string | null) | null;
+export type PostDemoAuthenticateApiResponse = /** status 200 success */ LegacyAuthenticationResponse | BrowserSessionResponse;
+export type PostDemoAuthenticateApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 };
-export type PostDemoAuthenticateApiArg = void;
-export type PostAuthenticateApiResponse = /** status 200 success */ {
-	tenants: {
-		id: number;
-		name: string;
-		caption?: string | null;
-		active: boolean;
-		created_at: string;
-		updated_at: string;
-		domain: string;
-		demo: boolean;
-		logo?: any;
-		welcome_points: number;
-		welcome_donuts: number;
-		email_notification: boolean;
-		birthday_donuts: number;
-		birthday_points: number;
-		birthday_message?: string;
-		join_to_project_donuts: number;
-		join_to_company_donuts: number;
-		join_to_project_points: number;
-		join_to_company_points: number;
-		use_departments: boolean;
-		test?: boolean;
-	}[];
-	auth_token: string;
-	username?: string | null;
-	currentTenant?: (string | null) | null;
-};
+export type PostAuthenticateApiResponse = /** status 200 success */ LegacyAuthenticationResponse | BrowserSessionResponse;
 export type PostAuthenticateApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 	body: {
 		email: string;
 		password: string;
 	};
 };
 export type PostLogoutApiResponse = unknown;
-export type PostLogoutApiArg = void;
+export type PostLogoutApiArg = {
+	origin?: string;
+};
 export type PostSendConfirmEmailApiResponse = /** status 200 not confirmed email */ {
 	data?: {
 		id?: string;
@@ -4823,34 +4873,7 @@ export type PostSendConfirmEmailApiArg = {
 		email: string;
 	};
 };
-export type PostRefreshTokenApiResponse = /** status 200 success */ {
-	tenants: {
-		id: number;
-		name: string;
-		caption?: string | null;
-		active: boolean;
-		created_at: string;
-		updated_at: string;
-		domain: string;
-		demo: boolean;
-		logo?: any;
-		welcome_points: number;
-		welcome_donuts: number;
-		email_notification: boolean;
-		birthday_donuts: number;
-		birthday_points: number;
-		birthday_message?: string;
-		join_to_project_donuts: number;
-		join_to_company_donuts: number;
-		join_to_project_points: number;
-		join_to_company_points: number;
-		use_departments: boolean;
-		test?: boolean;
-	}[];
-	auth_token: string;
-	username?: string | null;
-	currentTenant?: (string | null) | null;
-};
+export type PostRefreshTokenApiResponse = /** status 200 success */ LegacyAuthenticationResponse;
 export type PostRefreshTokenApiArg = void;
 export type GetUsersRecoverApiResponse = /** status 200 success */ {
 	data?: {
@@ -4883,10 +4906,11 @@ export type PutUsersPasswordApiArg = {
 		email: string;
 	};
 };
-export type PostUsersPasswordApiResponse = /** status 200 success */ {
-	auth_token: string;
-};
+export type PostUsersPasswordApiResponse = /** status 200 success */ LegacyPasswordResponse | BrowserSessionResponse;
 export type PostUsersPasswordApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 	body: {
 		recover_token: string;
 		password: string;
@@ -4940,35 +4964,11 @@ export type DeleteVkDisconnectApiArg = {
 	tenant?: string;
 	userId?: number;
 };
-export type PostVkLoginApiResponse = /** status 200 success */ {
-	tenants: {
-		id: number;
-		name: string;
-		caption?: string | null;
-		active: boolean;
-		created_at: string;
-		updated_at: string;
-		domain: string;
-		demo: boolean;
-		logo?: any;
-		welcome_points: number;
-		welcome_donuts: number;
-		email_notification: boolean;
-		birthday_donuts: number;
-		birthday_points: number;
-		birthday_message?: string;
-		join_to_project_donuts: number;
-		join_to_company_donuts: number;
-		join_to_project_points: number;
-		join_to_company_points: number;
-		use_departments: boolean;
-		test?: boolean;
-	}[];
-	auth_token: string;
-	username?: string | null;
-	currentTenant?: (string | null) | null;
-};
+export type PostVkLoginApiResponse = /** status 200 success */ LegacyAuthenticationResponse | BrowserSessionResponse;
 export type PostVkLoginApiArg = {
+	"X-Auth-Mode"?: "session";
+	/** Required when a browser session is already active. */
+	"X-CSRF-Token"?: string;
 	body: {
 		code: string;
 		state: string;
@@ -5046,6 +5046,19 @@ export type BecomeResponse = {
 	username: string;
 	currentTenant: string | null;
 	tenants: BecomeTenant[];
+};
+export type BrowserSessionTenant = {
+	id: number;
+	name: string;
+};
+export type BrowserSession = {
+	user_id: number;
+	email: string;
+	tenants: BrowserSessionTenant[];
+	csrf_token: string;
+};
+export type BrowserSessionResponse = {
+	data: BrowserSession;
 };
 export type BecomeError = {
 	error: string | null;
@@ -5252,11 +5265,77 @@ export type CurrentProfilePermissions = {
 };
 export type SystemNotification = {
 	id: number;
-	kind: "donuts_received" | "coins_received" | "comment_reply" | "request_status_changed" | "post_like" | "weekly_reward";
+	kind: "donuts_received" | "coins_received" | "comment_reply" | "new_comment" | "request_status_changed" | "post_like" | "weekly_reward";
 	message: string;
 	path: string | null;
 	read_at: string | null;
 	created_at: string;
+};
+export type LegacyConfirmEmailResponse = {
+	auth_token: string;
+};
+export type ConfirmEmailFailureResponse = {
+	error: boolean;
+	message: string;
+	errorText: string;
+	result: object[] | null;
+};
+export type LegacyAuthenticationTenantLogoVariant = {
+	url: string | null;
+};
+export type LegacyAuthenticationTenantLogo = {
+	url?: string | null;
+	thumb?: LegacyAuthenticationTenantLogoVariant;
+};
+export type LegacyAuthenticationTenant = {
+	id: number;
+	name: string;
+	caption?: string | null;
+	active: boolean;
+	created_at: string;
+	updated_at: string;
+	domain: string;
+	demo: boolean;
+	logo?: LegacyAuthenticationTenantLogo;
+	welcome_points: number;
+	welcome_donuts: number;
+	email_notification: boolean;
+	birthday_donuts: number;
+	birthday_points: number;
+	birthday_message?: string;
+	join_to_project_donuts: number;
+	join_to_company_donuts: number;
+	join_to_project_points: number;
+	join_to_company_points: number;
+	use_departments: boolean;
+	test?: boolean;
+};
+export type LegacyAuthenticationResponse = {
+	tenants: LegacyAuthenticationTenant[];
+	auth_token: string;
+	username?: string | null;
+	currentTenant?: string | null;
+};
+export type AuthenticationErrorResponse = {
+	error: boolean;
+	message: string;
+	errorText: string;
+};
+export type AuthenticationUnauthorizedResponse = {
+	error: string;
+	errorText: string;
+};
+export type LegacyPasswordResponse = {
+	auth_token: string;
+	tenants: LegacyAuthenticationTenant[];
+	email: string;
+};
+export type VkLoginValidationErrorResponse = {
+	error: string[];
+};
+export type VkLoginErrorResponse = {
+	error: boolean;
+	message: string;
 };
 export const {
 	useGetAccountOperationsHistoryQuery,
@@ -5268,6 +5347,9 @@ export const {
 	useGetAccountsByIdQuery,
 	usePostAdminDepositMutation,
 	usePostBecomeMutation,
+	useGetSessionQuery,
+	useDeleteSessionMutation,
+	usePostSessionMigrateMutation,
 	useGetCirclesQuery,
 	usePostCirclesMutation,
 	useGetCirclesByIdQuery,

@@ -1,8 +1,3 @@
-type TAuth = {
-	token?: string;
-	tenant?: string;
-};
-
 type TRoute<T, K = string> = {
 	path: string;
 	component: JSX.Element;

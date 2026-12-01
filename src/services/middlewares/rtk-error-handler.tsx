@@ -1,17 +1,15 @@
 import i18next from "i18next";
 
-import { Errors } from "constants/dictionary";
-import { bonutsApi } from "services/api/bonuts-api";
-import { authActions } from "services/redux/slice/auth-slice";
-
-import { storage } from "@/shared/lib/localStorage";
 import { getResponseErrorMessage } from "@/shared/lib/notification";
+import { clearAuthSession } from "@/shared/model/auth";
 import { showError } from "@/shared/ui/notification";
 
-import type { Middleware } from "@reduxjs/toolkit";
-import { isRejectedWithValue } from "@reduxjs/toolkit";
+import { isRejectedWithValue, type Middleware } from "@reduxjs/toolkit";
+import { Errors } from "@/constants/dictionary";
+import { bonutsApi } from "@/services/api/bonuts-api";
+import { texts_s } from "@/services/localization/texts";
+import type { AppDispatch, RootState } from "@/services/redux/store/store";
 
-/** Endpoints where a failure means "no data yet", not an error — the user should not see a notification. */
 const SILENT_ERROR_ENDPOINTS: ReadonlySet<string> = new Set(["getWeeklyRecognitionBadgesLatest"]);
 
 const getEndpointName = (action: unknown) => {
@@ -20,30 +18,32 @@ const getEndpointName = (action: unknown) => {
 	return typeof meta?.arg?.endpointName === "string" ? meta.arg.endpointName : null;
 };
 
-const isSilentError = (action: unknown) => {
-	const endpointName = getEndpointName(action);
-
-	return !!endpointName && SILENT_ERROR_ENDPOINTS.has(endpointName);
-};
-
 export const rtkErrorHandler: Middleware = (api) => (next) => (action) => {
-	const { dispatch } = api;
-	const { setValue } = storage;
-	if (isRejectedWithValue(action)) {
-		if (!action.payload || typeof action.payload !== "object") return next(action);
+	if (!isRejectedWithValue(action) || !action.payload || typeof action.payload !== "object") {
+		return next(action);
+	}
 
-		if (!isSilentError(action)) {
-			const errorMessage = getResponseErrorMessage(action.payload);
+	const endpoint = getEndpointName(action);
+	const status = "status" in action.payload ? action.payload.status : undefined;
+	if (endpoint === "postSessionMigrate" && status === 409) {
+		showError(i18next.t(texts_s.switch_account_after_session_conflict));
+		return next(action);
+	}
+	if ((endpoint && SILENT_ERROR_ENDPOINTS.has(endpoint)) || (endpoint === "getSession" && status === 401) || (endpoint === "postSessionMigrate" && (status === 401 || status === 410))) {
+		return next(action);
+	}
 
-			showError(errorMessage ? i18next.t(errorMessage) : Errors.DATA_FETCHING_ERROR);
-		}
+	const errorMessage = getResponseErrorMessage(action.payload);
+	showError(errorMessage ? i18next.t(errorMessage) : Errors.DATA_FETCHING_ERROR);
 
-		if ("status" in action.payload && action.payload.status === 401) {
-			setValue<string | null>("auth_token", null);
-			setValue<string | null>("tenant", null);
-			dispatch(authActions.logout());
-			dispatch(bonutsApi.util.resetApiState());
-		}
+	const auth = (api.getState() as RootState).auth;
+	if (status === 401 && endpoint !== "postBecome" && auth.isAuthenticated) {
+		const dispatch = api.dispatch as AppDispatch;
+		dispatch(bonutsApi.endpoints.getSession.initiate({}, { forceRefetch: true, subscribe: false })).then(({ error }) => {
+			if (error && "status" in error && error.status === 401 && (api.getState() as RootState).auth.csrfToken === auth.csrfToken) {
+				dispatch(clearAuthSession());
+			}
+		});
 	}
 
 	return next(action);

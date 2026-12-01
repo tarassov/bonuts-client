@@ -5,12 +5,22 @@ import { TENANT_RESPONSE } from "./fixtures/tenant-response";
 import type { Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
 
+export const SESSION_RESPONSE = {
+	data: { user_id: 1, email: "test@example.com", csrf_token: "test-csrf-token", tenants: [{ id: 1, name: "test-tenant" }] },
+};
+
 type TFixtures = { api: ApiMock };
 export const test = base.extend<TFixtures>({
 	api: [
 		async ({ context }, use, testInfo) => {
 			const api = new ApiMock(context, (message) => base.abort(message));
 			await api.install();
+			api.mock("GET", "/session", async (request) => {
+				const cookies = (await request.headerValue("cookie"))?.split("; ") ?? [];
+				if (cookies.includes("e2e_session=member")) return { body: SESSION_RESPONSE };
+				if (cookies.includes("e2e_session=tenantless")) return { body: { data: { ...SESSION_RESPONSE.data, tenants: [] } } };
+				return { status: 401, body: undefined };
+			});
 			api.mock("GET", "/system_notifications", { body: { data: [], unread_count: 0, next_before_id: null } });
 			api.mock("GET", "/profile", { body: PROFILE_RESPONSE });
 			api.mock("GET", "/tenants", { body: DASHBOARD_TENANTS_RESPONSE });
@@ -32,10 +42,13 @@ export async function visitAuthorized(page: Page, path: string, settings: Record
 			if (!sessionStorage.getItem("e2e-initialized")) {
 				localStorage.setItem("settings", JSON.stringify(settings));
 				localStorage.setItem("theme", theme);
+				if (settings.tenant !== undefined) {
+					document.cookie = `e2e_session=${settings.tenant ? "member" : "tenantless"}; path=/`;
+				}
 				sessionStorage.setItem("e2e-initialized", "true");
 			}
 		},
-		{ settings: { auth_token: "test-auth-token", tenant: "test-tenant", locale: "en", ...settings }, theme }
+		{ settings: { tenant: "test-tenant", locale: "en", ...settings }, theme }
 	);
 	await page.goto(path);
 }

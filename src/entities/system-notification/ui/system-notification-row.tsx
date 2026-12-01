@@ -17,6 +17,7 @@ const appearances = {
 	coins_received: { Icon: PaidOutlined, tone: "secondary" },
 	post_like: { Icon: FavoriteBorderRounded, tone: "error" },
 	comment_reply: { Icon: ChatBubbleOutlineRounded, tone: "accent" },
+	new_comment: { Icon: ChatBubbleOutlineRounded, tone: "accent" },
 	request_status_changed: { Icon: TaskAltRounded, tone: "info" },
 	weekly_reward: { Icon: WorkspacePremiumOutlined, tone: "secondary" },
 } as const satisfies Record<SystemNotification["kind"], { Icon: typeof DonutLargeRounded; tone: string }>;
