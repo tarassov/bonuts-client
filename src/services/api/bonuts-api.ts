@@ -561,6 +561,24 @@ const injectedRtkApi = api.injectEndpoints({
 				},
 			}),
 		}),
+		getSystemNotificationsUnread: build.query<GetSystemNotificationsUnreadApiResponse, GetSystemNotificationsUnreadApiArg>({
+			query: (queryArg) => ({
+				url: `/system_notifications/unread`,
+				params: {
+					tenant: queryArg.tenant,
+					before_id: queryArg.beforeId,
+				},
+			}),
+		}),
+		patchSystemNotificationsReadAll: build.mutation<PatchSystemNotificationsReadAllApiResponse, PatchSystemNotificationsReadAllApiArg>({
+			query: (queryArg) => ({
+				url: `/system_notifications/read_all`,
+				method: "PATCH",
+				params: {
+					tenant: queryArg.tenant,
+				},
+			}),
+		}),
 		patchSystemNotificationsByIdRead: build.mutation<PatchSystemNotificationsByIdReadApiResponse, PatchSystemNotificationsByIdReadApiArg>({
 			query: (queryArg) => ({
 				url: `/system_notifications/${queryArg.id}/read`,
@@ -4391,14 +4409,19 @@ export type GetStatusApiResponse = /** status 200 application and database are r
 	migrations: "ok";
 };
 export type GetStatusApiArg = void;
-export type GetSystemNotificationsApiResponse = /** status 200 personal feed */ {
-	data: SystemNotification[];
-	unread_count: number;
-	next_before_id: number | null;
-};
+export type GetSystemNotificationsApiResponse = /** status 200 personal feed */ SystemNotificationFeed;
 export type GetSystemNotificationsApiArg = {
 	tenant: string;
 	beforeId?: number;
+};
+export type GetSystemNotificationsUnreadApiResponse = /** status 200 personal unread feed */ SystemNotificationFeed;
+export type GetSystemNotificationsUnreadApiArg = {
+	tenant: string;
+	beforeId?: number;
+};
+export type PatchSystemNotificationsReadAllApiResponse = unknown;
+export type PatchSystemNotificationsReadAllApiArg = {
+	tenant: string;
 };
 export type PatchSystemNotificationsByIdReadApiResponse = /** status 200 notification marked as read */ {
 	data: SystemNotification;
@@ -5271,6 +5294,11 @@ export type SystemNotification = {
 	read_at: string | null;
 	created_at: string;
 };
+export type SystemNotificationFeed = {
+	data: SystemNotification[];
+	unread_count: number;
+	next_before_id: number | null;
+};
 export type LegacyConfirmEmailResponse = {
 	auth_token: string;
 };
@@ -5417,6 +5445,8 @@ export const {
 	useDeleteDonutsSchedulersByIdMutation,
 	useGetStatusQuery,
 	useGetSystemNotificationsQuery,
+	useGetSystemNotificationsUnreadQuery,
+	usePatchSystemNotificationsReadAllMutation,
 	usePatchSystemNotificationsByIdReadMutation,
 	useGetTelegramChatQuery,
 	usePatchTenantPluginsByIdMutation,

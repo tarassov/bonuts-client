@@ -10,7 +10,7 @@ const notificationFeedTag = cacheByArgProperty("SystemNotificationFeed", "tenant
 const systemNotificationsApi = bonutsApi.enhanceEndpoints({
 	addTagTypes: ["SystemNotificationFeed"],
 	endpoints: {
-		getSystemNotifications: {
+		getSystemNotificationsUnread: {
 			providesTags: (result, error, args) => (args.beforeId === undefined ? notificationFeedTag(result, error, args) : []),
 			// Release the tenant's socket when the last query subscriber leaves.
 			keepUnusedDataFor: 0,
@@ -36,9 +36,9 @@ const systemNotificationsApi = bonutsApi.enhanceEndpoints({
 					refreshTimer = undefined;
 					isRefreshing = true;
 					try {
-						await dispatch(bonutsApi.util.getRunningQueryThunk("getSystemNotifications", args));
+						await dispatch(bonutsApi.util.getRunningQueryThunk("getSystemNotificationsUnread", args));
 						if (isActive) {
-							await dispatch(bonutsApi.endpoints.getSystemNotifications.initiate(args, { subscribe: false, forceRefetch: true }));
+							await dispatch(bonutsApi.endpoints.getSystemNotificationsUnread.initiate(args, { subscribe: false, forceRefetch: true }));
 						}
 					} finally {
 						isRefreshing = false;
@@ -57,20 +57,45 @@ const systemNotificationsApi = bonutsApi.enhanceEndpoints({
 			},
 		},
 		patchSystemNotificationsByIdRead: {
-			async onQueryStarted({ tenant }, { dispatch, queryFulfilled }) {
-				try {
-					const { data: response } = await queryFulfilled;
-					const readNotification = response.data;
+			async onQueryStarted({ tenant, id }, { dispatch, queryFulfilled }) {
+				const args = { tenant };
 
-					dispatch(
-						bonutsApi.util.updateQueryData("getSystemNotifications", { tenant }, (page) => {
-							const index = page.data.findIndex((notification) => notification.id === readNotification.id);
-							if (index !== -1) page.data[index] = readNotification;
-						})
-					);
-					// A refetch would be deduplicated while the previous GET is still running.
-					await dispatch(bonutsApi.util.getRunningQueryThunk("getSystemNotifications", { tenant }));
-					dispatch(systemNotificationsApi.util.invalidateTags([...notificationFeedTag(undefined, undefined, { tenant })]));
+				try {
+					await queryFulfilled;
+					const runningQuery = dispatch(bonutsApi.util.getRunningQueryThunk("getSystemNotificationsUnread", args));
+
+					function removeNotification(isAfterRefresh: boolean) {
+						dispatch(
+							bonutsApi.util.updateQueryData("getSystemNotificationsUnread", args, (page) => {
+								const index = page.data.findIndex((notification) => notification.id === id);
+								if (index !== -1) page.data.splice(index, 1);
+								if (index !== -1 || !isAfterRefresh) page.unread_count = Math.max(0, page.unread_count - 1);
+							})
+						);
+					}
+
+					removeNotification(false);
+					// A GET started before the mutation may still contain this notification.
+					if ((await runningQuery)?.isSuccess) removeNotification(true);
+					dispatch(systemNotificationsApi.util.invalidateTags([...notificationFeedTag(undefined, undefined, args)]));
+				} catch {
+					// The mutation caller handles the error.
+				}
+			},
+		},
+		patchSystemNotificationsReadAll: {
+			async onQueryStarted(args, { dispatch, queryFulfilled }) {
+				try {
+					await queryFulfilled;
+					const runningQuery = dispatch(bonutsApi.util.getRunningQueryThunk("getSystemNotificationsUnread", args));
+
+					function clearFeed() {
+						dispatch(bonutsApi.util.updateQueryData("getSystemNotificationsUnread", args, () => ({ data: [], unread_count: 0, next_before_id: null })));
+					}
+
+					clearFeed();
+					if ((await runningQuery)?.isSuccess) clearFeed();
+					dispatch(systemNotificationsApi.util.invalidateTags([...notificationFeedTag(undefined, undefined, args)]));
 				} catch {
 					// The mutation caller handles the error.
 				}
@@ -79,4 +104,5 @@ const systemNotificationsApi = bonutsApi.enhanceEndpoints({
 	},
 });
 
-export const { useGetSystemNotificationsQuery, useLazyGetSystemNotificationsQuery, usePatchSystemNotificationsByIdReadMutation } = systemNotificationsApi;
+export const { useGetSystemNotificationsUnreadQuery, useLazyGetSystemNotificationsUnreadQuery, usePatchSystemNotificationsByIdReadMutation, usePatchSystemNotificationsReadAllMutation } =
+	systemNotificationsApi;
