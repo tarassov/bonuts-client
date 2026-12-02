@@ -1,4 +1,4 @@
-import { cacheByIdArgProperty, getNextPageParam, getTransformPageableResponse, providesInfiniteList } from "@/shared/lib/rtk";
+import { cacheByIdArgProperty, getNextPageParam, getTransformPageableResponse, providesInfiniteList, providesNestedList } from "@/shared/lib/rtk";
 
 import type { TDispatchWithPatches } from "../lib/event-cache-updaters";
 import { mergeServerLikeResponse, patchEventCaches } from "../lib/event-cache-updaters";
@@ -16,7 +16,7 @@ const eventsApiEnhanced = bonutsApi.enhanceEndpoints({
 			endpoint.providesTags = ["Event"];
 			endpoint.transformResponse = getTransformPageableResponse<GetEventsApiResponse>();
 		},
-		getEventsPinned: { providesTags: ["Event"] },
+		getEventsPinned: { providesTags: providesNestedList("Event") },
 		putEventsById: {
 			async onQueryStarted(arg, { dispatch, queryFulfilled, getState }) {
 				const typedArg = arg as PutEventsByIdApiArg;

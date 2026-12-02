@@ -21,7 +21,7 @@ export const test = base.extend<TFixtures>({
 				if (cookies.includes("e2e_session=tenantless")) return { body: { data: { ...SESSION_RESPONSE.data, tenants: [] } } };
 				return { status: 401, body: undefined };
 			});
-			api.mock("GET", "/system_notifications", { body: { data: [], unread_count: 0, next_before_id: null } });
+			api.mock("GET", "/system_notifications/unread", { body: { data: [], unread_count: 0, next_before_id: null } });
 			api.mock("GET", "/profile", { body: PROFILE_RESPONSE });
 			api.mock("GET", "/tenants", { body: DASHBOARD_TENANTS_RESPONSE });
 			api.mock("GET", "/tenant/current", { body: TENANT_RESPONSE });

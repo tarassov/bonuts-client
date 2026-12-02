@@ -47,6 +47,11 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 		feed.markAsRead(id);
 	}
 
+	function markAllAsRead() {
+		closeButton.current?.focus();
+		feed.markAllAsRead();
+	}
+
 	function loadMore(inView: boolean) {
 		if (inView && !feed.hasPageError) feed.loadMore();
 	}
@@ -76,13 +81,21 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 						<CloseRounded />
 					</IconButton>
 				</Stack>
-				<Box className={styles.scroll} aria-busy={feed.isLoading || feed.isLoadingMore}>
+				{feed.unreadCount > 0 && (
+					<Box className={styles.actions}>
+						<Button size="small" disabled={feed.isMarkingAllRead || feed.pendingReads.length > 0} onClick={markAllAsRead}>
+							{t(texts_m.mark_all_notifications_as_read)}
+						</Button>
+					</Box>
+				)}
+				<Box className={styles.scroll} aria-busy={feed.isLoading || feed.isLoadingMore || feed.isMarkingAllRead}>
 					{feed.hasFeedError && (
 						<Alert severity="error" action={<Button onClick={feed.refetch}>{t(texts_r.retry_notifications)}</Button>}>
 							{t(texts_n.notifications_loading_error)}
 						</Alert>
 					)}
 					{feed.hasReadError && <Alert severity="error">{t(texts_m.mark_notification_read_error)}</Alert>}
+					{feed.hasReadAllError && <Alert severity="error">{t(texts_m.mark_all_notifications_read_error)}</Alert>}
 					{feed.isLoading && (
 						<Box className={styles.status}>
 							<CircularProgress size={24} />
@@ -96,7 +109,7 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 					)}
 					<ul className={styles.list}>
 						{feed.rows.map((row) => (
-							<SystemNotificationRow key={row.id} notification={row} isMarkingRead={feed.pendingReads.includes(row.id)} onMarkRead={markAsRead} onOpen={openTarget} />
+							<SystemNotificationRow key={row.id} notification={row} isMarkingRead={feed.isMarkingAllRead || feed.pendingReads.includes(row.id)} onMarkRead={markAsRead} onOpen={openTarget} />
 						))}
 					</ul>
 					{feed.hasPageError && (
@@ -109,7 +122,7 @@ export function SystemNotifications({ tenant }: { tenant: string }) {
 							<CircularProgress size={20} />
 						</Box>
 					) : (
-						feed.hasMore && <InView key={feed.rows.at(-1)?.id} as="div" onChange={loadMore} />
+						feed.hasMore && !feed.isMarkingAllRead && <InView key={feed.rows.at(-1)?.id} as="div" onChange={loadMore} />
 					)}
 				</Box>
 			</Popover>

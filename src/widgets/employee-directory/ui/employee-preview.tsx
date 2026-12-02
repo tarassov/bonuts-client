@@ -1,5 +1,6 @@
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 
+import { BntRoutes } from "@/shared/config/routes";
 import { useModal } from "@/shared/lib/modal";
 import { useLoader } from "@/shared/ui/loader";
 
@@ -8,6 +9,7 @@ import { useEmployee, useEmployeeLoader, useProfile } from "@/entities/profile";
 import { EmployeePreviewView } from "./employee-preview-pure";
 import { Modules } from "@/constants/modules";
 import { useTransferUi } from "@/logic/ui/use-transfer-ui";
+import { routesPath } from "@/routes/config/routes-path";
 
 export function EmployeePreview() {
 	const { id } = useParams();
@@ -52,6 +54,12 @@ export function EmployeePreview() {
 			deactivateWithConfirmation(employee.id, employee.user_name || employee.name);
 		}
 	};
+
+	if (employee?.bot) {
+		return <Navigate to={routesPath[BntRoutes.Employees]} replace />;
+	}
+
+	if (isLoading) return null;
 
 	return (
 		<EmployeePreviewView
