@@ -103,11 +103,13 @@ describe("EventCard", () => {
 		expect(commentsButton.getAttribute("aria-expanded")).toBe("true");
 		expect(screen.getByText("The demo went well")).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "show all comments" })).toBeNull();
-		const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "write a comment" });
-		fireEvent.change(input, { target: { value: " Thanks! " } });
+		const input = screen.getByRole("textbox", { name: "write a comment" });
+		fireEvent.click(screen.getByRole("button", { name: "choose emoji" }));
+		fireEvent.click(screen.getByRole("button", { name: "🚀" }));
+		expect(input.querySelector("img")).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "send" }));
-		await waitFor(() => expect(createComment).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), "Thanks!"));
-		await waitFor(() => expect(input.value).toBe(""));
+		await waitFor(() => expect(createComment).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), ":bonuts_rocket:"));
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "write a comment" }).querySelector("img")).toBeNull());
 
 		fireEvent.click(commentsButton);
 		expect(screen.queryByText("The demo went well")).toBeNull();
@@ -134,7 +136,7 @@ describe("EventCard", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "choose emoji" }));
 		fireEvent.click(screen.getByRole("button", { name: "well made" }));
-		expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "write a comment" }).value).toBe(":bonuts_well_made:");
+		expect(screen.getByRole("textbox", { name: "write a comment" }).querySelector('img[alt="well made"]')).toBeTruthy();
 	});
 
 	it("keeps explicit text presentation in the comment text", () => {

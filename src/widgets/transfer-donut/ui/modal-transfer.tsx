@@ -9,7 +9,7 @@ import { TransferForm } from "@/features/donut-transfer";
 export const ModalTransfer: FC<TDialogProps & { recipient: TTransferRecipient }> = ({ close, recipient }) => {
 	return (
 		<BntStack gap={2} sx={{ p: 3 }}>
-			<TransferForm id={recipient.id} recipient={recipient} onSuccess={close} />
+			<TransferForm id={recipient.id} recipient={recipient} onSuccess={close} onCancel={close} />
 		</BntStack>
 	);
 };

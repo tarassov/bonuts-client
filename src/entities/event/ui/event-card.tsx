@@ -15,6 +15,7 @@ import { useEventLogic } from "../model/use-event-logic";
 import { useEventUi } from "../model/use-event-ui";
 
 import { EVENT_CARD_CLASSES } from "./classes";
+import { CommentContent } from "./comment-art";
 import { EventCardActions } from "./event-card-actions";
 import { EventCardHeader } from "./event-card-header";
 import { EventImages } from "./event-images";
@@ -95,7 +96,7 @@ export function EventCard({ post, className, preventNewModal, hasInlineComments,
 				)}
 				{!edit && (
 					<BntTypography variant="body2" isPreformatted className={EVENT_CARD_CLASSES.cardBodyText}>
-						{content}
+						{content && <CommentContent content={content} />}
 					</BntTypography>
 				)}
 				{edit && (

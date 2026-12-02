@@ -81,7 +81,7 @@ export const FormActions = styled(Stack, {
 			width: "100%",
 			gap: theme.spacing(1),
 			"& .MuiButton-root": {
-				flex: 1,
+				flex: "1 1 auto",
 				minWidth: 0,
 			},
 		},
