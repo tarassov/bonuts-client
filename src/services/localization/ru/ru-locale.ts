@@ -134,6 +134,7 @@ export const ruLocale = {
 		[texts_t.team_name]: "Название команды",
 		[texts_t.team_settings_description]: "Настройте образ команды и важные моменты признания для участников.",
 		[texts_t.team_settings_title]: "Настройки команды",
+		[texts_c.choose_emoji]: "Выбрать эмодзи",
 		[texts_w.write_comment]: "Написать комментарий",
 		[texts_w.welcome_recognition_description]: "Настройте небольшой приветственный запас для новых участников.",
 		[texts_w.welcome_recognition_title]: "Приветствие новых участников",

@@ -280,6 +280,7 @@ export const kkLocale = {
 		[texts_n.no_weekly_leaders_yet]: "Бұл аптада әлі көшбасшылар жоқ",
 		[texts_n.next]: "Келесі",
 		[texts_n.next_status]: "Келесі мәртебе",
+		[texts_c.choose_emoji]: "Эмодзи таңдау",
 		[texts_w.write_comment]: "Пікір жазу",
 		[texts_w.week_from_to_caption]: "{{from}}-дан {{to}}-ға дейінгі апта",
 		[texts_w.week_from_to_tooltip]: "Ақпарат {{from}}-дан {{to}}-ға дейінгі апта үшін көрсетілген",
