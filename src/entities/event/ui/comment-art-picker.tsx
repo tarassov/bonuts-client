@@ -3,9 +3,10 @@ import { useState } from "react";
 import { EmojiEmotionsOutlined } from "@mui/icons-material";
 import { IconButton, Popover, Stack } from "@mui/material";
 
+import { commentArt } from "../lib/comment-art";
 import { BONUTS_ART_PREFIX } from "../lib/parse-comment-content";
 
-import { CommentArt, CommentEmoji, commentArt } from "./comment-art";
+import { CommentArt, CommentEmoji } from "./comment-art";
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { texts_c } from "@/services/localization/texts";
 

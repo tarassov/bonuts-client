@@ -1,9 +1,10 @@
+export { parseCommentArt } from "./lib/comment-art";
 export { BONUTS_ART_PREFIX } from "./lib/parse-comment-content";
 export type { TEvent, TEventImage } from "./model/event.types";
 export { useCommentEditor } from "./model/use-comment-editor";
 export { useEventUi } from "./model/use-event-ui";
 export { usePinnedEvents } from "./model/use-pinned-events";
-export { CommentContent, parseCommentArt } from "./ui/comment-art";
+export { CommentContent } from "./ui/comment-art";
 export { CommentArtPicker } from "./ui/comment-art-picker";
 export { EventCard } from "./ui/event-card";
 export { EventDetailed } from "./ui/event-detailed";

@@ -1,7 +1,6 @@
 import { TextEditorNodeName, textEditorExtensions } from "@/shared/lib/text-editor";
 
-import { COMMENT_ART_SIZE, parseCommentArt } from "../ui/comment-art";
-
+import { COMMENT_ART_SIZE, parseCommentArt } from "./comment-art";
 import { BONUTS_ART_PREFIX } from "./parse-comment-content";
 import { type JSONContent, Node } from "@tiptap/core";
 
