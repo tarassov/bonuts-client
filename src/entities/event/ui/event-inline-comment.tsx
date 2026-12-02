@@ -4,6 +4,7 @@ import { useRelativeDateLabel } from "@/shared/lib/date";
 
 import { getCommentAuthor } from "../lib/get-comment-author";
 
+import { CommentContent } from "./comment-art";
 import type { TComment } from "@/types/model/comment";
 
 export function EventInlineComment({ comment }: { comment: TComment }) {
@@ -30,7 +31,7 @@ export function EventInlineComment({ comment }: { comment: TComment }) {
 					</Typography>
 				</Stack>
 				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-					{content}
+					<CommentContent content={content} />
 				</Typography>
 			</Box>
 		</Stack>

@@ -170,6 +170,7 @@ export const enLocale = {
 		[texts_t.team_name]: "Team name",
 		[texts_t.team_settings_description]: "Set up your team identity and meaningful recognition moments for members.",
 		[texts_t.team_settings_title]: "Team settings",
+		[texts_c.choose_emoji]: "Choose emoji",
 		[texts_w.write_comment]: "Write a comment",
 		[texts_w.welcome_recognition_description]: "Set up a small welcome balance for new team members.",
 		[texts_w.welcome_recognition_title]: "Welcoming new members",
