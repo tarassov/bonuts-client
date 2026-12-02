@@ -18,7 +18,15 @@ export const BntFormSubmit: FC<{
 	const hasProminentSubmit = isBrandGradientButton || isContainedButton;
 
 	return (
-		<FormActions direction="row" justifyContent={hasProminentSubmit ? "flex-end" : "center"} alignItems="center" isContained={isContainedButton} isSticky={isSticky} spacing={2}>
+		<FormActions
+			direction="row"
+			justifyContent={hasProminentSubmit ? "flex-end" : "center"}
+			alignItems="center"
+			isContained={isContainedButton}
+			isSticky={isSticky}
+			spacing={2}
+			useFlexGap={isContainedButton}
+		>
 			{visible && (
 				<>
 					<BntFormCancelButton isOutlined={isContainedButton} onClick={onCancelClick} />

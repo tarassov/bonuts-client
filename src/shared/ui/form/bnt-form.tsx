@@ -18,6 +18,7 @@ export function BntForm<T extends Record<string, any>>({
 	submitCaption,
 	submitButtonVariant,
 	onSubmit,
+	onCancel,
 	children,
 	keepDirtyOnInitialValuesChange,
 	keepValuesOnSubmit,
@@ -80,6 +81,7 @@ export function BntForm<T extends Record<string, any>>({
 	const onDiscard = () => {
 		setError(undefined);
 		setValues(initials || {});
+		onCancel?.();
 	};
 	if (!initials && hasInitial) return null;
 

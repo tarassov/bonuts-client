@@ -19,7 +19,7 @@ import wellMade from "./assets/well-made.webp";
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { texts_r, texts_w } from "@/services/localization/texts";
 
-const COMMENT_ART_SIZE = 36;
+export const COMMENT_ART_SIZE = 36;
 
 const Emoji = styled("span")({
 	display: "inline-block",
@@ -69,8 +69,12 @@ export function CommentEmoji({ symbol }: { symbol: string }) {
 	return <Emoji>{symbol}</Emoji>;
 }
 
+export function parseCommentArt(content: string) {
+	return parseCommentContent(content, commentArt);
+}
+
 export function CommentContent({ content }: { content: string }) {
-	return parseCommentContent(content, commentArt).map((part) => {
+	return parseCommentArt(content).map((part) => {
 		if (part.kind === "emoji") return <CommentEmoji key={part.offset} symbol={part.symbol} />;
 		if (part.kind === "sticker") return <CommentArt key={part.offset} art={part.sticker} />;
 
