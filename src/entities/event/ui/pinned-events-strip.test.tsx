@@ -4,16 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PinnedEventsStrip } from "./pinned-events-strip";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import lightTheme from "@/themes/light-theme";
 import type { TPost } from "@/types/model/post";
 
-const showDetailedPost = vi.fn();
 const toggleLike = vi.fn();
+const useEventLoader = vi.fn();
+const createComment = vi.fn();
 const showResponseError = vi.fn();
 
 vi.mock("../model/use-event-logic", () => ({
-	useEventLogic: () => ({ toggleLike }),
+	useEventLogic: () => ({ toggleLike, createComment }),
 }));
+
+vi.mock("../model/use-event-loader", () => ({ useEventLoader: (id: number) => useEventLoader(id) }));
 
 vi.mock("@/shared/ui/notification", () => ({
 	useNotification: () => ({ showResponseError }),
@@ -24,10 +28,6 @@ vi.mock("react-i18next", () => ({
 		i18n: { language: "en" },
 		t: (key: string, options?: Record<string, unknown>) => (key === "pinned on" ? `pinned ${String(options?.date ?? "")}` : key),
 	}),
-}));
-
-vi.mock("../model/use-event-ui", () => ({
-	useEventUi: () => ({ showDetailedPost }),
 }));
 
 const buildPost = (id: number, userName: string, content: string): TPost => ({
@@ -64,7 +64,8 @@ describe("PinnedEventsStrip", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
-	it("expands on strip click and switches pins with the dots", () => {
+	it("keeps keyboard focus on the dot used to switch pins", async () => {
+		const user = userEvent.setup();
 		renderStrip([buildPost(1, "Mister Donut", "Congratulations to the team!"), buildPost(2, "Alex", "Friday party")]);
 
 		expect(screen.getAllByText("Mister Donut")).toHaveLength(1);
@@ -76,13 +77,31 @@ describe("PinnedEventsStrip", () => {
 		expect(screen.getByTestId("pinned-events-panel")).toBeTruthy();
 		expect(screen.getByText(/pinned October 19/)).toBeTruthy();
 
-		fireEvent.click(screen.getAllByTestId("pinned-events-dot")[1]);
+		const secondDot = screen.getAllByTestId("pinned-events-dot")[1];
+		secondDot.focus();
+		await user.keyboard("{Enter}");
 
+		expect(document.activeElement).toBe(secondDot);
 		expect(screen.getAllByText("Alex").length).toBeGreaterThan(0);
 		expect(screen.queryByText("Mister Donut")).toBeNull();
 	});
 
-	it("expands the full text and opens the post from the panel", () => {
+	it("returns focus to the list button when a keyboard selection closes the list", async () => {
+		const user = userEvent.setup();
+		renderStrip([buildPost(1, "Mister Donut", "First post"), buildPost(2, "Alex", "Second post")]);
+		fireEvent.click(screen.getByTestId("pinned-events-strip-body"));
+		const listButton = screen.getByRole("button", { name: /all pinned/i });
+		await user.click(listButton);
+		const secondRow = screen.getByRole("button", { name: /Alex.*Second post/ });
+		secondRow.focus();
+		await user.keyboard("{Enter}");
+
+		expect(screen.queryByTestId("pinned-events-list")).toBeNull();
+		expect(screen.getByText("Second post")).toBeTruthy();
+		expect(document.activeElement).toBe(listButton);
+	});
+
+	it("expands the full text directly in the panel", () => {
 		renderStrip([buildPost(1, "Mister Donut", "Congratulations to the team!")]);
 
 		expect(screen.queryByTestId("pinned-events-panel")).toBeNull();
@@ -91,13 +110,13 @@ describe("PinnedEventsStrip", () => {
 
 		expect(screen.getByTestId("pinned-events-panel")).toBeTruthy();
 
-		fireEvent.click(screen.getByText("Open post"));
-
-		expect(showDetailedPost).toHaveBeenCalledTimes(1);
+		expect(screen.getByText("Congratulations to the team!")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /open post/i })).toBeNull();
 	});
 	it("likes the selected pin and opens its comments without finding it in the feed", async () => {
 		const first = buildPost(1, "Mister Donut", "First");
 		const second = { ...buildPost(2, "Alex", "Second"), liked: true, likes: [{}], comments_count: 3 };
+		useEventLoader.mockReturnValue({ post: { ...second, comments: [{ id: 1, user_name: "Olga", content: "Great work!" }] } });
 		renderStrip([first, second]);
 		fireEvent.click(screen.getByTestId("pinned-events-strip-body"));
 		fireEvent.click(screen.getAllByTestId("pinned-events-dot")[1]);
@@ -110,8 +129,23 @@ describe("PinnedEventsStrip", () => {
 
 		const commentButton = screen.getByRole("button", { name: "comment" });
 		expect(commentButton.textContent).toBe("3");
+		expect(commentButton.getAttribute("aria-expanded")).toBe("false");
+		expect(useEventLoader).not.toHaveBeenCalled();
+
 		fireEvent.click(commentButton);
-		expect(showDetailedPost).toHaveBeenCalledTimes(1);
+		expect(commentButton.getAttribute("aria-expanded")).toBe("true");
+		expect(useEventLoader).toHaveBeenCalledWith(second.id);
+		expect(screen.getByText("Great work!")).toBeTruthy();
+		expect(screen.getByRole("textbox", { name: "write a comment" })).toBeTruthy();
+
+		fireEvent.click(commentButton);
+		expect(commentButton.getAttribute("aria-expanded")).toBe("false");
+		expect(screen.queryByText("Great work!")).toBeNull();
+
+		fireEvent.click(commentButton);
+		fireEvent.click(screen.getAllByTestId("pinned-events-dot")[0]);
+		expect(screen.getByRole("button", { name: "comment" }).getAttribute("aria-expanded")).toBe("false");
+		expect(screen.queryByText("Great work!")).toBeNull();
 	});
 
 	it("hides actions when the post cannot be liked or commented on", () => {

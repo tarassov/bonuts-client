@@ -114,6 +114,44 @@ describe("EventCard", () => {
 		expect(showDetailedPost).not.toHaveBeenCalled();
 	});
 
+	it("shows native emoji and Bonuts art at the same size in a reply", () => {
+		const content = "Thanks 1! 🎉👩🏽‍💻🇰🇿1️⃣ :bonuts_rocket: :bonuts_hero: :bonuts_well_made: :bonuts_respect: :bonuts_unknown:";
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [{ id: 2, user_name: "Olga", content }] },
+		});
+		renderCard({}, false, true);
+		fireEvent.click(screen.getByRole("button", { name: "comment" }));
+
+		for (const symbol of ["🎉", "👩🏽‍💻", "🇰🇿", "1️⃣"]) {
+			const style = getComputedStyle(screen.getByText(symbol));
+			expect([style.width, style.height]).toEqual(["36px", "36px"]);
+		}
+		for (const symbol of ["🚀", "🦸", "well made", "respect"]) {
+			const style = getComputedStyle(screen.getByRole("img", { name: symbol }));
+			expect([style.width, style.height]).toEqual(["36px", "36px"]);
+		}
+		expect(screen.getByText(/Thanks 1!/).textContent).toContain(":bonuts_unknown:");
+
+		fireEvent.click(screen.getByRole("button", { name: "choose emoji" }));
+		fireEvent.click(screen.getByRole("button", { name: "well made" }));
+		expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "write a comment" }).value).toBe(":bonuts_well_made:");
+	});
+
+	it("keeps explicit text presentation in the comment text", () => {
+		const text = "Text: \u231A\uFE0E \u2600\uFE0E \u00A9";
+		const emoji = "\u231A\uFE0F";
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [{ id: 2, user_name: "Olga", content: `${text} ${emoji}` }] },
+		});
+		renderCard({}, false, true);
+		fireEvent.click(screen.getByRole("button", { name: "comment" }));
+
+		const emojiElement = screen.getByText(emoji);
+		expect(emojiElement.previousSibling?.nodeType).toBe(Node.TEXT_NODE);
+		expect(emojiElement.previousSibling?.textContent).toBe(`${text} `);
+		expect(getComputedStyle(emojiElement).width).toBe("36px");
+	});
+
 	it("reveals all older replies inline", () => {
 		useEventLoader.mockReturnValue({
 			post: { ...post, comments: [4, 3, 2, 1].map((id) => ({ id, user_name: "Olga", content: `Reply ${id}` })) },

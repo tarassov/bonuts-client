@@ -8,6 +8,7 @@ export type TProfile = TBaseModel & {
 	name?: string;
 	user_name?: string | null;
 	admin?: boolean;
+	bot?: boolean;
 	active?: boolean;
 	store_admin?: boolean;
 	user_avatar?: TPicture;

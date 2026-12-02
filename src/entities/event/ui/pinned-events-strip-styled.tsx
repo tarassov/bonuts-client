@@ -134,10 +134,13 @@ export const PinnedStripBody = styled(ButtonBase)(({ theme }) => ({
 }));
 
 export const PinnedPanel = styled("div")(({ theme }) => ({
-	padding: theme.spacing(2),
 	borderRadius: 16,
 	border: `1px solid ${theme.palette.divider}`,
 	backgroundColor: theme.palette.background.paper,
+}));
+
+export const PinnedPanelBody = styled("div")(({ theme }) => ({
+	padding: theme.spacing(2),
 	[theme.breakpoints.up("sm")]: { padding: theme.spacing(2, 2.5) },
 }));
 
