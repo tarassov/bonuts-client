@@ -1,4 +1,5 @@
 export enum texts_c {
+	choose_emoji = "choose emoji",
 	close_search = "close search",
 	close = "close",
 	closed = "closed",
