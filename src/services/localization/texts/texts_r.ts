@@ -1,4 +1,7 @@
 export enum texts_r {
+	respect = "respect",
+	retry = "retry",
+	retry_notifications = "retry notifications",
 	recognition = "recognition",
 	refunds = "refunds",
 	refunds_description = "refunds description",

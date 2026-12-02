@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Button, TextField } from "@mui/material";
 
@@ -18,6 +18,7 @@ import { EVENT_CARD_CLASSES } from "./classes";
 import { EventCardActions } from "./event-card-actions";
 import { EventCardHeader } from "./event-card-header";
 import { EventImages } from "./event-images";
+import { EventInlineComments } from "./event-inline-comments";
 import { EventOperationText } from "./event-operation-text";
 import { EventRecognitionHeader } from "./event-recognition-header";
 import { texts_p, texts_s } from "@/services/localization/texts";
@@ -25,12 +26,14 @@ import type { TPost } from "@/types/model/post";
 import { emptyFunction } from "@/utils/empty-function";
 import { focusInput } from "@/utils/focus-input";
 
-export type EventCardProps = { post: TPost; className?: string; preventNewModal?: boolean };
+export type EventCardProps = { post: TPost; className?: string; preventNewModal?: boolean; hasInlineComments?: boolean; hasLoadedComments?: boolean };
 
-export function EventCard({ post, className, preventNewModal }: EventCardProps) {
+export function EventCard({ post, className, preventNewModal, hasInlineComments, hasLoadedComments }: EventCardProps) {
 	const { public: isPublic, content, images } = post;
 	const { t } = useTranslation();
 	const inputRef = useRef<HTMLInputElement>(null);
+	const commentsId = useId();
+	const [isCommentsExpanded, setIsCommentsExpanded] = useState(Boolean(hasLoadedComments));
 	const [edit, setEdit] = useState(false);
 	const { toggleLike, updateEvent } = useEventLogic();
 	const { showResponseError } = useNotification();
@@ -56,7 +59,9 @@ export function EventCard({ post, className, preventNewModal }: EventCardProps) 
 			showResponseError(error);
 		}
 	};
-	const handleComment = !preventNewModal ? showDetailedPost : emptyFunction;
+	const canExpandComments = hasLoadedComments || (hasInlineComments && !preventNewModal && !notification && post.commentable);
+	const toggleComments = () => setIsCommentsExpanded((isExpanded) => !isExpanded);
+	const handleComment = canExpandComments ? toggleComments : preventNewModal ? emptyFunction : showDetailedPost;
 	const handleEdit = (e: any) => {
 		e.preventDefault();
 		setEdit(() => !edit);
@@ -115,7 +120,17 @@ export function EventCard({ post, className, preventNewModal }: EventCardProps) 
 				<EventImages images={images} imageLabel={t(texts_p.photos)} />
 			</BntCardContent>
 
-			{!notification ? <EventCardActions post={post} onLike={handleLike} onComment={handleComment} onEdit={handleEdit} /> : null}
+			{!notification ? (
+				<EventCardActions
+					post={post}
+					onLike={handleLike}
+					onComment={handleComment}
+					onEdit={handleEdit}
+					commentsExpanded={canExpandComments ? isCommentsExpanded : undefined}
+					commentsId={canExpandComments && isCommentsExpanded ? commentsId : undefined}
+				/>
+			) : null}
+			{canExpandComments && isCommentsExpanded ? <EventInlineComments id={commentsId} postId={post.id} loadedPost={hasLoadedComments ? post : undefined} /> : null}
 		</BntCard>
 	);
 }

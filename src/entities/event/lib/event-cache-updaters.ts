@@ -1,6 +1,10 @@
 import type { PostEventsByIdLikeApiResponse } from "services/api/bonuts-api";
 import type { RootState } from "services/redux/store/store";
 
+import type { eventsApi } from "../api/events-api";
+
+type TEventCacheApi = { util: Pick<typeof eventsApi.util, "selectInvalidatedBy" | "updateQueryData"> };
+
 type TEventEntity = {
 	id?: string | number;
 	attributes?: {
@@ -22,14 +26,14 @@ type TEventCacheRef = {
 type TPatchCollection = { undo: () => void };
 export type TDispatchWithPatches = (action: unknown) => TPatchCollection;
 
-const getEventCacheRefs = (eventsApi: any, state: RootState): Array<TEventCacheRef> => {
+const getEventCacheRefs = (eventsApi: TEventCacheApi, state: RootState): Array<TEventCacheRef> => {
 	const invalidated = eventsApi.util.selectInvalidatedBy(state, ["Event"]);
 
 	return invalidated
-		.filter((cache: any): cache is { endpointName: TEventCacheName; originalArgs: unknown } => {
-			return EVENT_CACHE_NAMES.includes(cache.endpointName);
+		.filter((cache): cache is typeof cache & TEventCacheRef => {
+			return EVENT_CACHE_NAMES.some((endpointName) => endpointName === cache.endpointName);
 		})
-		.map((cache: { endpointName: TEventCacheName; originalArgs: unknown }) => ({ endpointName: cache.endpointName, originalArgs: cache.originalArgs }));
+		.map(({ endpointName, originalArgs }) => ({ endpointName, originalArgs }));
 };
 
 const forEachEventInDraft = (draft: unknown, eventId: string, callback: (event: TEventEntity) => void) => {
@@ -58,7 +62,7 @@ const forEachEventInDraft = (draft: unknown, eventId: string, callback: (event: 
 	}
 };
 
-export const patchEventCaches = (eventsApi: any, dispatch: TDispatchWithPatches, state: RootState, eventId: string, callback: (event: TEventEntity) => void) => {
+export const patchEventCaches = (eventsApi: TEventCacheApi, dispatch: TDispatchWithPatches, state: RootState, eventId: string, callback: (event: TEventEntity) => void): TPatchCollection[] => {
 	return getEventCacheRefs(eventsApi, state).map((cacheRef) => {
 		return dispatch(
 			eventsApi.util.updateQueryData(cacheRef.endpointName, cacheRef.originalArgs as never, (draft: unknown) => {
@@ -68,8 +72,8 @@ export const patchEventCaches = (eventsApi: any, dispatch: TDispatchWithPatches,
 	});
 };
 
-export const mergeServerLikeResponse = (eventsApi: any, dispatch: TDispatchWithPatches, state: RootState, eventId: string, response: PostEventsByIdLikeApiResponse) => {
-	const serverEvent = response?.data?.data?.[0];
+export const mergeServerLikeResponse = (eventsApi: TEventCacheApi, dispatch: TDispatchWithPatches, state: RootState, eventId: string, response: PostEventsByIdLikeApiResponse): void => {
+	const serverEvent = response?.data;
 	if (!serverEvent) return;
 
 	patchEventCaches(eventsApi, dispatch, state, eventId, (event) => {

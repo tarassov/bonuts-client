@@ -7,12 +7,12 @@ import { useProfile } from "@/entities/profile";
 
 export const useEmployeeLoader = (id?: number | string | null) => {
 	const { authTenant } = useProfile();
-	const { data, error, isLoading } = useGetProfilesByIdQuery({
+	const { currentData, error, isFetching } = useGetProfilesByIdQuery({
 		id: id?.toString() || "",
 		tenant: authTenant || undefined,
 	});
 
-	const employee = useMemo(() => apiProfileAdaptor(data), [data]);
+	const employee = useMemo(() => apiProfileAdaptor(currentData), [currentData]);
 
-	return { employee, isLoading, error };
+	return { employee, isLoading: isFetching && !currentData, error };
 };

@@ -54,7 +54,7 @@ export const useEventLogic = () => {
 				body: { text, tenant: authTenant }, // like true toggles like (backend hooks)
 			});
 			if ("error" in res) {
-				throw new Error();
+				throw res.error;
 			}
 		}
 	};

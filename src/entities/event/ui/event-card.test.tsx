@@ -11,11 +11,14 @@ import type { TPost } from "@/types/model/post";
 const showEmployeeModal = vi.fn();
 const showDetailedPost = vi.fn();
 const toggleLike = vi.fn();
+const createComment = vi.fn();
+const useEventLoader = vi.fn();
 const showResponseError = vi.fn();
 
 vi.mock("@/entities/profile", () => ({ useEmployeeUi: () => ({ showEmployeeModal }) }));
+vi.mock("../model/use-event-loader", () => ({ useEventLoader: () => useEventLoader() }));
 vi.mock("../model/use-event-ui", () => ({ useEventUi: () => ({ showDetailedPost }) }));
-vi.mock("../model/use-event-logic", () => ({ useEventLogic: () => ({ toggleLike }) }));
+vi.mock("../model/use-event-logic", () => ({ useEventLogic: () => ({ toggleLike, createComment }) }));
 vi.mock("@/shared/ui/notification", () => ({ useNotification: () => ({ showResponseError }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "en" }, t: (key: string) => key }) }));
 
@@ -42,10 +45,10 @@ const post: TPost = {
 	date_string_utc: "2026-11-13T09:00:00Z",
 };
 
-function renderCard(overrides: Partial<TPost> = {}, preventNewModal = false) {
+function renderCard(overrides: Partial<TPost> = {}, preventNewModal = false, hasInlineComments = false) {
 	return render(
 		<ThemeProvider theme={createTheme(lightTheme)}>
-			<EventCard post={{ ...post, ...overrides }} preventNewModal={preventNewModal} />
+			<EventCard post={{ ...post, ...overrides }} preventNewModal={preventNewModal} hasInlineComments={hasInlineComments} />
 		</ThemeProvider>
 	);
 }
@@ -83,6 +86,84 @@ describe("EventCard", () => {
 		await waitFor(() => expect(showResponseError).toHaveBeenCalledWith(error));
 		fireEvent.click(screen.getByRole("button", { name: "comment" }));
 		expect(showDetailedPost).toHaveBeenCalledOnce();
+	});
+
+	it("opens a single reply inline only when requested and lets the user send a comment", async () => {
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [{ id: 2, user_name: "Olga", content: "The demo went well" }] },
+		});
+		createComment.mockResolvedValue(undefined);
+		renderCard({}, false, true);
+
+		const commentsButton = screen.getByRole("button", { name: "comment" });
+		expect(commentsButton.getAttribute("aria-expanded")).toBe("false");
+		expect(useEventLoader).not.toHaveBeenCalled();
+		fireEvent.click(commentsButton);
+
+		expect(commentsButton.getAttribute("aria-expanded")).toBe("true");
+		expect(screen.getByText("The demo went well")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "show all comments" })).toBeNull();
+		const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "write a comment" });
+		fireEvent.change(input, { target: { value: " Thanks! " } });
+		fireEvent.click(screen.getByRole("button", { name: "send" }));
+		await waitFor(() => expect(createComment).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), "Thanks!"));
+		await waitFor(() => expect(input.value).toBe(""));
+
+		fireEvent.click(commentsButton);
+		expect(screen.queryByText("The demo went well")).toBeNull();
+		expect(showDetailedPost).not.toHaveBeenCalled();
+	});
+
+	it("shows native emoji and Bonuts art at the same size in a reply", () => {
+		const content = "Thanks 1! 🎉👩🏽‍💻🇰🇿1️⃣ :bonuts_rocket: :bonuts_hero: :bonuts_well_made: :bonuts_respect: :bonuts_unknown:";
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [{ id: 2, user_name: "Olga", content }] },
+		});
+		renderCard({}, false, true);
+		fireEvent.click(screen.getByRole("button", { name: "comment" }));
+
+		for (const symbol of ["🎉", "👩🏽‍💻", "🇰🇿", "1️⃣"]) {
+			const style = getComputedStyle(screen.getByText(symbol));
+			expect([style.width, style.height]).toEqual(["36px", "36px"]);
+		}
+		for (const symbol of ["🚀", "🦸", "well made", "respect"]) {
+			const style = getComputedStyle(screen.getByRole("img", { name: symbol }));
+			expect([style.width, style.height]).toEqual(["36px", "36px"]);
+		}
+		expect(screen.getByText(/Thanks 1!/).textContent).toContain(":bonuts_unknown:");
+
+		fireEvent.click(screen.getByRole("button", { name: "choose emoji" }));
+		fireEvent.click(screen.getByRole("button", { name: "well made" }));
+		expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "write a comment" }).value).toBe(":bonuts_well_made:");
+	});
+
+	it("keeps explicit text presentation in the comment text", () => {
+		const text = "Text: \u231A\uFE0E \u2600\uFE0E \u00A9";
+		const emoji = "\u231A\uFE0F";
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [{ id: 2, user_name: "Olga", content: `${text} ${emoji}` }] },
+		});
+		renderCard({}, false, true);
+		fireEvent.click(screen.getByRole("button", { name: "comment" }));
+
+		const emojiElement = screen.getByText(emoji);
+		expect(emojiElement.previousSibling?.nodeType).toBe(Node.TEXT_NODE);
+		expect(emojiElement.previousSibling?.textContent).toBe(`${text} `);
+		expect(getComputedStyle(emojiElement).width).toBe("36px");
+	});
+
+	it("reveals all older replies inline", () => {
+		useEventLoader.mockReturnValue({
+			post: { ...post, comments: [4, 3, 2, 1].map((id) => ({ id, user_name: "Olga", content: `Reply ${id}` })) },
+		});
+		renderCard({ comments_count: 4 }, false, true);
+
+		fireEvent.click(screen.getByRole("button", { name: "comment" }));
+		expect(screen.getAllByRole("listitem").map((item) => item.textContent?.match(/Reply \d/)?.[0])).toEqual(["Reply 2", "Reply 3", "Reply 4"]);
+		fireEvent.click(screen.getByRole("button", { name: "show all comments" }));
+		expect(screen.getByText("Reply 1")).toBeTruthy();
+		expect(showDetailedPost).not.toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: "show all comments" })).toBeNull();
 	});
 
 	it("does not open another modal from the detailed card", () => {

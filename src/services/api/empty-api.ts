@@ -3,23 +3,30 @@ import { defaultTags } from "@/shared/lib/rtk";
 
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { API_URL, API_URL_LOCAL, USE_LOCAL_API } from "@/app/config";
+import { AUTH_TOKEN } from "@/constants/auth-token";
+import type { RootState } from "@/services/redux/store/store";
 
-// Create our baseQuery instance
 const baseQuery = fetchBaseQuery({
 	baseUrl: USE_LOCAL_API ? API_URL_LOCAL : API_URL,
-	prepareHeaders: (headers) => {
-		// By default, if we have a token in the store-manager, let's use that for authenticated requests
-		const token = getFromLocalStorage("auth_token");
-		if (token) {
-			headers.set("Authorization", `Bearer ${token}`);
+	prepareHeaders: (headers, { arg, endpoint, getState }) => {
+		const { auth } = getState() as RootState;
+		const method = typeof arg === "string" ? "GET" : (arg.method ?? "GET").toUpperCase();
+
+		if (auth.csrfToken && method !== "GET" && method !== "HEAD") {
+			headers.set("X-CSRF-Token", auth.csrfToken);
 		}
+
+		const bearer = endpoint === "postSessionMigrate" ? getFromLocalStorage<string>(AUTH_TOKEN) : endpoint === "postBecome" ? auth.legacyBearer : undefined;
+		if (bearer) {
+			headers.set("Authorization", `Bearer ${bearer}`);
+		}
+
 		return headers;
 	},
 	mode: "cors",
 	credentials: "include",
 });
 
-// initialize an empty api service that we'll inject endpoints into later as needed
 export const emptySplitApi = createApi({
 	baseQuery,
 	tagTypes: defaultTags,

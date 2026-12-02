@@ -7,7 +7,7 @@ import { apiEventToPost } from "../lib/api-events-to-posts";
 
 export const useEventLoader = (id?: number | string | null) => {
 	const authTenant = useAppSelector(authTenantSelector);
-	const { data, error, isLoading } = useGetEventsByIdQuery(
+	const { currentData, error, isLoading, isFetching, refetch } = useGetEventsByIdQuery(
 		{
 			id: id?.toString() || "",
 			tenant: authTenant || undefined,
@@ -15,6 +15,6 @@ export const useEventLoader = (id?: number | string | null) => {
 		{ skip: !id, refetchOnMountOrArgChange: true }
 	);
 
-	const post = data ? apiEventToPost(data) : undefined;
-	return { post, isLoading, error };
+	const post = currentData ? apiEventToPost(currentData) : undefined;
+	return { post, isLoading, isFetching, error, refetch };
 };

@@ -1,5 +1,6 @@
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 
+import { BntRoutes } from "@/shared/config/routes";
 import { useModal } from "@/shared/lib/modal";
 import { useLoader } from "@/shared/ui/loader";
 
@@ -8,6 +9,7 @@ import { useEmployee, useEmployeeLoader, useProfile } from "@/entities/profile";
 import { EmployeePreviewView } from "./employee-preview-pure";
 import { Modules } from "@/constants/modules";
 import { useTransferUi } from "@/logic/ui/use-transfer-ui";
+import { routesPath } from "@/routes/config/routes-path";
 
 export function EmployeePreview() {
 	const { id } = useParams();
@@ -15,7 +17,7 @@ export function EmployeePreview() {
 	const { ImageModal } = useModal();
 	const { profile } = useProfile();
 	const { showAdminDeposit, showTransfer } = useTransferUi();
-	const { setActivityWithConfirmation, setActivity } = useEmployee();
+	const { deactivateWithConfirmation, setActivity } = useEmployee();
 
 	useLoader(Modules.EmployeePreview, isLoading && !error);
 
@@ -42,25 +44,31 @@ export function EmployeePreview() {
 	};
 
 	const onActivateClick = () => {
-		if (employee) {
+		if (employee?.active === false) {
 			setActivity({ id: employee.id, active: true });
 		}
 	};
 
 	const onDisableClick = () => {
-		if (employee) {
-			setActivityWithConfirmation({ id: employee.id, active: false });
+		if (employee?.active === true) {
+			deactivateWithConfirmation(employee.id, employee.user_name || employee.name);
 		}
 	};
+
+	if (employee?.bot) {
+		return <Navigate to={routesPath[BntRoutes.Employees]} replace />;
+	}
+
+	if (isLoading) return null;
 
 	return (
 		<EmployeePreviewView
 			employee={employee}
 			onImageClick={onImageClick}
 			allowAdminDeposit={profile?.admin}
-			allowDisable={profile?.admin}
+			allowDisable={Boolean(profile?.admin && employee?.active === true)}
 			allowEdit={profile?.admin}
-			allowActivate={profile?.admin}
+			allowActivate={Boolean(profile?.admin && employee?.active === false)}
 			onAdminDepositClick={onAdminDepositClick}
 			onTransferClick={onTransferClick}
 			onActivateClick={onActivateClick}

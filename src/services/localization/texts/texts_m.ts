@@ -1,4 +1,8 @@
 export enum texts_m {
+	mark_all_notifications_as_read = "mark all notifications as read",
+	mark_all_notifications_read_error = "mark all notifications read error",
+	mark_notification_as_read = "mark notification as read",
+	mark_notification_read_error = "mark notification read error",
 	main_reward_information = "main reward information",
 	main_information = "Main information",
 	moderator = "moderator",
