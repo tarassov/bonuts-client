@@ -2,16 +2,15 @@ import { persistAuthSession, SESSION_LOGIN_HEADERS, useAuthTenant } from "@/shar
 import { useNotification } from "@/shared/ui/notification";
 
 import { useGetProfileQuery, usePostBecomeMutation } from "@/services/api/bonuts-api";
-import { useAppDispatch, useAppSelector } from "@/services/redux/store/store";
+import { useAppDispatch } from "@/services/redux/store/store";
 
 export function useBecome(userId?: number) {
 	const dispatch = useAppDispatch();
-	const legacyBearer = useAppSelector((state) => state.auth.legacyBearer);
 	const tenant = useAuthTenant();
 	const { data } = useGetProfileQuery({ tenant: tenant || undefined }, { skip: !tenant });
 	const [postBecome, { isLoading }] = usePostBecomeMutation();
 	const { showResponseError } = useNotification();
-	const canBecome = Boolean(legacyBearer) && data?.data?.attributes?.system_admin === true && !!userId && userId !== data?.data?.attributes?.user_id;
+	const canBecome = data?.data?.attributes?.system_admin === true && !!userId && userId !== data?.data?.attributes?.user_id;
 
 	const become = async () => {
 		if (!canBecome || !userId || isLoading) return;

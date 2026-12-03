@@ -16,7 +16,7 @@ const baseQuery = fetchBaseQuery({
 			headers.set("X-CSRF-Token", auth.csrfToken);
 		}
 
-		const bearer = endpoint === "postSessionMigrate" ? getFromLocalStorage<string>(AUTH_TOKEN) : endpoint === "postBecome" ? auth.legacyBearer : undefined;
+		const bearer = endpoint === "postSessionMigrate" ? getFromLocalStorage<string>(AUTH_TOKEN) : undefined;
 		if (bearer) {
 			headers.set("Authorization", `Bearer ${bearer}`);
 		}
