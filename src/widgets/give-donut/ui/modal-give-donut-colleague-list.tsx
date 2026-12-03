@@ -35,6 +35,7 @@ export function ModalGiveDonutColleagueList({ colleagues, onEmployeeSelect }: IM
 			id: employee.id,
 			name: getEmployeeDisplayName(employee, noNameFallback),
 			avatarUrl: getEmployeeAvatarUrl(employee),
+			position: employee.position,
 		});
 	};
 

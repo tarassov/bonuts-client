@@ -1,2 +1,2 @@
-export type { TTransferRecipient } from "./model/use-transfer-form-fields";
+export type { TTransferRecipient } from "./model/transfer.types";
 export { TransferForm } from "./ui/transfer-form";

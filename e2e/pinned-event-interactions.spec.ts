@@ -34,16 +34,18 @@ for (const viewport of viewports) {
 			await expect(toggle).toHaveText("0");
 			await toggle.click();
 			const input = panel.getByRole("textbox", { name: "Написать комментарий" });
+			const draftSticker = input.getByRole("img", { name: "Крепко сделано", exact: true });
 			await expect(input).toBeVisible();
 
 			await panel.getByRole("button", { name: "Выбрать эмодзи" }).click();
 			await page.getByRole("button", { name: "Крепко сделано", exact: true }).click();
-			await expect(input).toHaveValue(sticker);
+			await expect(draftSticker).toBeVisible();
 			await panel.getByRole("button", { name: "Отправить" }).click();
 
+			await expect(draftSticker).toHaveCount(0);
+			await expect(input).toBeEmpty();
 			await expect(panel.getByRole("img", { name: "Крепко сделано" })).toBeVisible();
 			await expect(toggle).toHaveText("1");
-			await expect(input).toHaveValue("");
 			expect(api.calls("POST", "/events/101/comments").map((request) => request.postDataJSON())).toEqual([{ tenant: "test-tenant", text: sticker }]);
 			await toggle.click();
 			await expect(toggle).toHaveText("1");

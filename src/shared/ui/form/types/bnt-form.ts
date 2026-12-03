@@ -119,6 +119,7 @@ export type TFormProps<T extends Record<string, any>> = {
 	submitCaption?: string;
 	submitButtonVariant?: SubmitButtonVariant;
 	onLoad?: () => void;
+	onCancel?: VoidFunction;
 	onSubmit?: (values: T, onError?: (message?: string) => void) => Promise<{ data?: any; error?: any } | undefined> | undefined | void;
 	onValidate?: (values: Array<Record<string, any>>) => boolean;
 	children?: ReactNode;

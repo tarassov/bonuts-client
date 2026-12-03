@@ -86,6 +86,7 @@ export default defineConfig(({ mode }) => ({
 					if (id.includes("/node_modules/reagraph/")) return "reagraph";
 					if (id.includes("/node_modules/@vkid/")) return "vkid";
 					if (id.includes("/node_modules/spacetime/")) return "spacetime";
+					if (id.includes("/node_modules/@tiptap/") || id.includes("/node_modules/prosemirror-")) return "text-editor";
 					if (id.includes("/node_modules/")) return "vendor";
 				},
 			},
