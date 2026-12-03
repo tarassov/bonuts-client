@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { Box } from "@mui/material";
 
 import { useDebounceCallback } from "usehooks-ts";
 
@@ -56,10 +57,10 @@ export function ModalGiveDonut({ close }: TDialogProps) {
 	const stepContentByStep = {
 		[GiveDonutStep.Search]: <ModalGiveDonutSearchStep colleagues={colleagueList} isLoading={isLoading} query={query} onEmployeeSelect={handleEmployeeSelect} onQueryChange={handleQueryChange} />,
 		[GiveDonutStep.Transfer]: selectedEmployee ? (
-			<ModalGiveDonutTransferStep employee={selectedEmployee} onBack={handleBackToSearch} onSuccess={handleTransferSuccess} onError={handleTransferError} />
+			<ModalGiveDonutTransferStep employee={selectedEmployee} onBack={handleBackToSearch} onCancel={close} onSuccess={handleTransferSuccess} onError={handleTransferError} />
 		) : null,
 		[GiveDonutStep.Success]: selectedEmployee ? <ModalGiveDonutSuccessStep onClose={close} /> : null,
 	} satisfies Record<GiveDonutStep, ReactNode>;
 
-	return stepContentByStep[step];
+	return <Box sx={{ m: { xs: 2, sm: 3 } }}>{stepContentByStep[step]}</Box>;
 }

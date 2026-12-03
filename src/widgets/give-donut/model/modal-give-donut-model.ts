@@ -10,6 +10,7 @@ export type TSelectedEmployee = {
 	id: number;
 	name: string;
 	avatarUrl?: string | null;
+	position?: string | null;
 };
 
 export const getEmployeeDisplayName = (employee: TProfile, noNameFallback: string) => {

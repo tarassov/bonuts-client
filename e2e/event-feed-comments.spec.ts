@@ -23,8 +23,8 @@ for (const viewport of [
 			api.mock("GET", "/events/101", () => ({
 				body: { data: { ...event, attributes: { ...attributes, comments_count: comments.length, comments } } },
 			}));
-			api.mock("POST", "/events/101/comments", () => {
-				comments = [{ ...firstComment, id: 8, content: "Спасибо, коллеги!", date_string_utc: "2026-04-13T08:20:00Z" }, ...comments];
+			api.mock("POST", "/events/101/comments", (request) => {
+				comments = [{ ...firstComment, id: 8, content: request.postDataJSON().text, date_string_utc: "2026-04-13T08:20:00Z" }, ...comments];
 				return { body: {} };
 			});
 
@@ -62,19 +62,38 @@ for (const viewport of [
 			const timeBounds = await commentTime.boundingBox();
 			const sendBounds = await send.boundingBox();
 			expect(sendBounds && timeBounds ? Math.abs(sendBounds.x + sendBounds.width - timeBounds.x - timeBounds.width) : Infinity).toBeLessThan(1);
-			await input.fill("Спасибо, коллеги!");
+			await input.fill("Спасибо, очень коллеги!");
+			await input.evaluate((element) => {
+				const text = element.querySelector("p")?.firstChild;
+				if (text) element.ownerDocument.getSelection()?.setBaseAndExtent(text, "Спасибо,".length, text, "Спасибо, очень".length);
+			});
+			await card.getByRole("button", { name: "Выбрать эмодзи" }).click();
+			await page.getByRole("button", { name: "🚀" }).click();
+			await expect(input.getByRole("img", { name: "🚀" })).toBeVisible();
+			await expect(input).toHaveText("Спасибо, коллеги!");
+			await expect(input).toBeFocused();
+			await input.press("Backspace");
+			await expect(input.getByRole("img", { name: "🚀" })).toHaveCount(0);
+			await card.getByRole("button", { name: "Выбрать эмодзи" }).click();
+			await page.getByRole("button", { name: "⭐" }).click();
+			await expect(input.getByRole("img", { name: "⭐" })).toBeVisible();
+			await expect(input).toBeFocused();
 			if (isMobile) {
 				await send.click();
 			} else {
-				await input.press("End");
+				await input.press("Control+End");
 				await input.press("Enter");
-				await expect(input).toHaveValue("Спасибо, коллеги!\n");
+				await expect(input.locator("p")).toHaveCount(2);
 				expect(api.calls("POST", "/events/101/comments")).toHaveLength(0);
 				await input.press("Control+Enter");
 			}
-			await expect(card.getByText("Спасибо, коллеги!")).toBeVisible();
+			const sticker = card.getByRole("listitem").getByRole("img", { name: "⭐" });
+			await expect(sticker).toBeVisible();
+			expect(await sticker.evaluate((image) => image.nextSibling?.textContent)).toBe(" коллеги!");
+			expect(api.calls("POST", "/events/101/comments")[0]?.postDataJSON().text).toBe("Спасибо,:bonuts_star: коллеги!");
 			await expect(toggle).toHaveText("8");
-			await expect(input).toHaveValue("");
+			await expect(input).toBeEmpty();
+			await expect(input.getByRole("img")).toHaveCount(0);
 
 			await toggle.click();
 			await expect(toggle).toHaveAttribute("aria-expanded", "false");

@@ -3,9 +3,10 @@ import { useState } from "react";
 import { EmojiEmotionsOutlined } from "@mui/icons-material";
 import { IconButton, Popover, Stack } from "@mui/material";
 
+import { commentArt } from "../lib/comment-art";
 import { BONUTS_ART_PREFIX } from "../lib/parse-comment-content";
 
-import { CommentArt, CommentEmoji, commentArt } from "./comment-art";
+import { CommentArt, CommentEmoji } from "./comment-art";
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { texts_c } from "@/services/localization/texts";
 
@@ -22,10 +23,11 @@ const ART_BUTTON_SX = { width: 44, height: 44, p: 0 };
 
 type TCommentArtPickerProps = {
 	disabled: boolean;
+	onTriggerPointerDown?: () => void;
 	onSelect: (value: string) => void;
 };
 
-export function CommentArtPicker({ disabled, onSelect }: TCommentArtPickerProps) {
+export function CommentArtPicker({ disabled, onSelect, onTriggerPointerDown }: TCommentArtPickerProps) {
 	const { t } = useBntTranslate();
 	const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
@@ -38,7 +40,7 @@ export function CommentArtPicker({ disabled, onSelect }: TCommentArtPickerProps)
 
 	return (
 		<>
-			<IconButton type="button" aria-label={t(texts_c.choose_emoji)} onClick={openArtPicker} disabled={disabled} sx={{ width: 44, height: 44 }}>
+			<IconButton type="button" aria-label={t(texts_c.choose_emoji)} onClick={openArtPicker} onPointerDown={onTriggerPointerDown} disabled={disabled} sx={{ width: 44, height: 44 }}>
 				<EmojiEmotionsOutlined />
 			</IconButton>
 			<Popover open={Boolean(anchor)} anchorEl={anchor} onClose={closeArtPicker} anchorOrigin={{ vertical: "top", horizontal: "right" }} transformOrigin={{ vertical: "bottom", horizontal: "right" }}>
