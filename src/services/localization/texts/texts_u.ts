@@ -9,4 +9,5 @@ export enum texts_u {
 	user_email_name_step_description = "user email name step description",
 	user_receives_email_step_title = "user receives email step title",
 	user_will_receive_invitation_email = "user will receive invitation email",
+	use_thank_you_draft = "use thank-you draft",
 }

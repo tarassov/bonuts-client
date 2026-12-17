@@ -30,6 +30,20 @@ import {
 
 export const ruLocale = {
 	translations: {
+		[texts_f.few_words_for_ai]: "Для ИИ хватит пары слов о том, что сделал коллега.",
+		[texts_r.restore_my_text]: "Вернуть мой текст",
+		[texts_v.variant_from_ai]: "Вариант ИИ",
+		[texts_y.your_text]: "Ваш текст",
+		[texts_a.ai_writing_help]: "Помощь с текстом",
+		[texts_a.ai_draft_limit_resets]: "Лимит ИИ исчерпан. Черновики снова будут доступны {{date}}.",
+		[texts_a.ai_draft_limit_reached]: "Лимит ИИ исчерпан.",
+		[texts_a.ai_drafts_unavailable]: "Помощь с текстом недоступна для вашей компании.",
+		[texts_g.generate_thank_you_draft]: "Предложить текст",
+		[texts_g.generating_thank_you_draft]: "Готовим черновик…",
+		[texts_g.generate_another_draft]: "Ещё вариант",
+		[texts_g.generation_failed]: "Не удалось подготовить черновик. Попробуйте ещё раз.",
+		[texts_u.use_thank_you_draft]: "Вставить",
+		[texts_w.what_are_you_thanking_for]: "За что хотите сказать спасибо?",
 		[texts_e.earlier_this_week]: "Ранее на неделе",
 		[texts_e.earlier_this_month]: "Ранее в этом месяце",
 		[texts_e.earlier_this_year]: "Ранее в этом году",

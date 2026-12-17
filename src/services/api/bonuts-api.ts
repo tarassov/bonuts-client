@@ -60,6 +60,16 @@ const injectedRtkApi = api.injectEndpoints({
 		postAdminDeposit: build.mutation<PostAdminDepositApiResponse, PostAdminDepositApiArg>({
 			query: (queryArg) => ({ url: `/admin_deposit`, method: "POST", body: queryArg.body }),
 		}),
+		postAiThankYouMessages: build.mutation<PostAiThankYouMessagesApiResponse, PostAiThankYouMessagesApiArg>({
+			query: (queryArg) => ({
+				url: `/ai/thank_you_messages`,
+				method: "POST",
+				body: queryArg.aiThankYouRequest,
+				params: {
+					tenant: queryArg.tenant,
+				},
+			}),
+		}),
 		postBecome: build.mutation<PostBecomeApiResponse, PostBecomeApiArg>({
 			query: (queryArg) => ({
 				url: `/become`,
@@ -591,6 +601,9 @@ const injectedRtkApi = api.injectEndpoints({
 		getTelegramChat: build.query<GetTelegramChatApiResponse, GetTelegramChatApiArg>({
 			query: () => ({ url: `/telegram_chat` }),
 		}),
+		postTenantPlugins: build.mutation<PostTenantPluginsApiResponse, PostTenantPluginsApiArg>({
+			query: (queryArg) => ({ url: `/tenant_plugins`, method: "POST", body: queryArg.body }),
+		}),
 		patchTenantPluginsById: build.mutation<PatchTenantPluginsByIdApiResponse, PatchTenantPluginsByIdApiArg>({
 			query: (queryArg) => ({ url: `/tenant_plugins/${queryArg.id}`, method: "PATCH", body: queryArg.body }),
 		}),
@@ -1013,6 +1026,11 @@ export type PostAdminDepositApiArg = {
 		to_profile_ids: number[];
 		comment: string;
 	};
+};
+export type PostAiThankYouMessagesApiResponse = /** status 200 Thank-you draft */ AiThankYouResponse;
+export type PostAiThankYouMessagesApiArg = {
+	tenant: string;
+	aiThankYouRequest: AiThankYouRequest;
 };
 export type PostBecomeApiResponse = /** status 200 Signed in as the target user */ BecomeResponse | BrowserSessionResponse;
 export type PostBecomeApiArg = {
@@ -4443,6 +4461,13 @@ export type GetTelegramChatApiResponse = /** status 200 telegram chat not found 
 	error: string;
 };
 export type GetTelegramChatApiArg = void;
+export type PostTenantPluginsApiResponse = unknown;
+export type PostTenantPluginsApiArg = {
+	body: {
+		tenant: string;
+		plugin_id: number;
+	};
+};
 export type PatchTenantPluginsByIdApiResponse = unknown;
 export type PatchTenantPluginsByIdApiArg = {
 	/** plugin_id */
@@ -5059,6 +5084,27 @@ export type GetWeeklyRecognitionBadgesLatestApiResponse = /** status 200 success
 export type GetWeeklyRecognitionBadgesLatestApiArg = {
 	tenant?: string;
 };
+export type AiThankYouMessage = {
+	message: string;
+};
+export type AiThankYouResponse = {
+	data: AiThankYouMessage;
+};
+export type AiTaskError = {
+	error: string[];
+};
+export type AiQuotaPeriod = {
+	period: "daily" | "weekly";
+	resets_at: string;
+};
+export type AiQuotaExceeded = {
+	code: "ai_token_limit_exceeded";
+	periods: AiQuotaPeriod[];
+};
+export type AiThankYouRequest = {
+	recipient_id?: number | null;
+	prompt?: string | null;
+};
 export type BecomeTenant = {
 	id: number;
 	name: string;
@@ -5282,6 +5328,9 @@ export type ProfileNotification = {
 	active: boolean;
 	disabled: boolean;
 };
+export type PluginErrors = {
+	error: string[];
+};
 export type CurrentProfilePermissions = {
 	/** Whether the current user is a platform system administrator and can become another user. */
 	system_admin: boolean;
@@ -5374,6 +5423,7 @@ export const {
 	usePostAccountOperationsShareAllMutation,
 	useGetAccountsByIdQuery,
 	usePostAdminDepositMutation,
+	usePostAiThankYouMessagesMutation,
 	usePostBecomeMutation,
 	useGetSessionQuery,
 	useDeleteSessionMutation,
@@ -5449,6 +5499,7 @@ export const {
 	usePatchSystemNotificationsReadAllMutation,
 	usePatchSystemNotificationsByIdReadMutation,
 	useGetTelegramChatQuery,
+	usePostTenantPluginsMutation,
 	usePatchTenantPluginsByIdMutation,
 	usePostTenantsByTenantNameJoinMutation,
 	useGetTenantCurrentQuery,

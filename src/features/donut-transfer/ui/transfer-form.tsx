@@ -1,7 +1,7 @@
 import { type FC, useMemo } from "react";
 import { Grid2 as Grid, Stack } from "@mui/material";
 
-import { useCurrentProfile } from "@/shared/model/auth";
+import { useAuthTenant, useCurrentProfile } from "@/shared/model/auth";
 import { BntForm, SubmitButtonVariant } from "@/shared/ui/form";
 
 import type { TTransferForm, TTransferRecipient } from "../model/transfer.types";
@@ -27,6 +27,7 @@ type TTransferFormProps = {
 
 export const TransferForm: FC<TTransferFormProps> = ({ id, recipient, onBack, onCancel, onSuccess, onError }) => {
 	const { profile } = useCurrentProfile();
+	const tenant = useAuthTenant();
 
 	const { account } = useAccountBalanceLoader(profile?.distrib_account?.id);
 	const { transferMyDonuts } = useTransfer();
@@ -70,7 +71,7 @@ export const TransferForm: FC<TTransferFormProps> = ({ id, recipient, onBack, on
 					<TransferAmountField maxAmount={account?.balance} />
 				</Grid>
 				<Grid size={12}>
-					<TransferMessageField />
+					<TransferMessageField key={JSON.stringify([tenant, id])} recipientId={id} />
 				</Grid>
 			</BntForm>
 		</Stack>
