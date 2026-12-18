@@ -9,4 +9,5 @@ export enum texts_w {
 	welcome_recognition_title = "welcome recognition title",
 	week_from_to_caption = "week from {{from}} to {{to}}",
 	week_from_to_tooltip = "information is for the week from {{from}} to {{to}}",
+	what_are_you_thanking_for = "what are you thanking for",
 }

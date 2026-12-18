@@ -29,4 +29,5 @@ export enum texts_r {
 	recover_password_description = "recover password description",
 	reward_image = "reward image",
 	rewards_filter = "rewards filter",
+	restore_my_text = "restore my text",
 }

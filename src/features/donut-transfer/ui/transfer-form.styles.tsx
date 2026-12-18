@@ -1,4 +1,4 @@
-import { Box, Stack, styled, TextField } from "@mui/material";
+import { alpha, Box, Stack, styled, TextField, Typography } from "@mui/material";
 
 export const TransferPanel = styled(Stack)(({ theme }) => ({
 	backgroundColor: theme.palette.action.hover,
@@ -7,15 +7,30 @@ export const TransferPanel = styled(Stack)(({ theme }) => ({
 }));
 
 export const TransferMessagePanel = styled(TransferPanel, {
-	shouldForwardProp: (prop) => prop !== "hasError",
-})<{ hasError: boolean }>(({ theme, hasError }) => ({
-	border: `1px solid ${hasError ? theme.palette.error.main : "transparent"}`,
+	shouldForwardProp: (prop) => prop !== "hasError" && prop !== "isComposingForAi",
+})<{ hasError: boolean; isComposingForAi: boolean }>(({ theme, hasError, isComposingForAi }) => ({
+	border: `1px solid ${hasError ? theme.palette.error.main : isComposingForAi ? theme.palette.primary.main : theme.palette.divider}`,
 	"&:focus-within": {
 		borderColor: hasError ? theme.palette.error.main : theme.palette.primary.main,
 	},
 }));
 
+export const TransferAiDraftPanel = styled(TransferPanel)(({ theme }) => ({
+	backgroundColor: alpha(theme.palette.primary.main, 0.08),
+	border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+	padding: theme.spacing(1.5),
+}));
+
+export const TransferMessagePlaceholder = styled(Typography)(({ theme }) => ({
+	...theme.typography.body1,
+	position: "absolute",
+	inset: 0,
+	pointerEvents: "none",
+	color: theme.palette.text.secondary,
+}));
+
 export const TransferMessageInput = styled(Box)(({ theme }) => ({
+	position: "relative",
 	"& .tiptap": {
 		...theme.typography.body1,
 		minHeight: "3lh",

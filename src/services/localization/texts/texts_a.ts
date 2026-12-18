@@ -36,4 +36,8 @@ export enum texts_a {
 	add_reward = "add reward",
 	availability = "availability",
 	allowed_amount_range = "allowed amount range",
+	ai_writing_help = "ai writing help",
+	ai_draft_limit_resets = "ai draft limit resets",
+	ai_draft_limit_reached = "ai draft limit reached",
+	ai_drafts_unavailable = "ai drafts unavailable",
 }
