@@ -30,6 +30,20 @@ import {
 
 export const kkLocale = {
 	translations: {
+		[texts_f.few_words_for_ai]: "Әріптесіңіздің не істегенін қысқаша жазыңыз.",
+		[texts_r.restore_my_text]: "Мәтінімді қайтару",
+		[texts_v.variant_from_ai]: "ЖИ нұсқасы",
+		[texts_y.your_text]: "Мәтініңіз",
+		[texts_a.ai_writing_help]: "Мәтін жазуға көмектесу",
+		[texts_a.ai_draft_limit_resets]: "ЖИ лимиті таусылды. Нобайлар {{date}} қайта қолжетімді болады.",
+		[texts_a.ai_draft_limit_reached]: "ЖИ лимиті таусылды.",
+		[texts_a.ai_drafts_unavailable]: "Компанияңыз үшін мәтін жазу көмегі қолжетімсіз.",
+		[texts_g.generate_thank_you_draft]: "Мәтін ұсыну",
+		[texts_g.generating_thank_you_draft]: "Нобай дайындалып жатыр…",
+		[texts_g.generate_another_draft]: "Тағы бір нұсқа",
+		[texts_g.generation_failed]: "Нобайды дайындау мүмкін болмады. Қайталап көріңіз.",
+		[texts_u.use_thank_you_draft]: "Енгізу",
+		[texts_w.what_are_you_thanking_for]: "Не үшін алғыс айтқыңыз келеді?",
 		[texts_e.earlier_this_week]: "Осы аптаның басында",
 		[texts_e.earlier_this_month]: "Осы айдың басында",
 		[texts_e.earlier_this_year]: "Осы жылдың басында",

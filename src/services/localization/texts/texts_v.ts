@@ -20,4 +20,5 @@ export enum texts_v {
 	waiting_for_response = "waiting for response",
 	visible_in_store = "visible in store",
 	valid_until = "valid until",
+	variant_from_ai = "variant from ai",
 }

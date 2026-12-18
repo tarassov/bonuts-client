@@ -27,6 +27,20 @@ import {
 
 export const enLocale = {
 	translations: {
+		[texts_f.few_words_for_ai]: "A few words about what your colleague did are enough.",
+		[texts_r.restore_my_text]: "Restore my text",
+		[texts_v.variant_from_ai]: "AI suggestion",
+		[texts_y.your_text]: "Your text",
+		[texts_a.ai_writing_help]: "Help me write",
+		[texts_a.ai_draft_limit_resets]: "You’ve reached the AI limit. Drafts will be available again at {{date}}.",
+		[texts_a.ai_draft_limit_reached]: "You’ve reached the AI limit.",
+		[texts_a.ai_drafts_unavailable]: "Writing help is unavailable for your company.",
+		[texts_g.generate_thank_you_draft]: "Suggest a message",
+		[texts_g.generating_thank_you_draft]: "Writing a draft…",
+		[texts_g.generate_another_draft]: "Try again",
+		[texts_g.generation_failed]: "Couldn’t write a draft. Try again.",
+		[texts_u.use_thank_you_draft]: "Insert",
+		[texts_w.what_are_you_thanking_for]: "What are you thankful for?",
 		[texts_e.earlier_this_week]: "Earlier this week",
 		[texts_e.earlier_this_month]: "Earlier this month",
 		[texts_e.earlier_this_year]: "Earlier this year",
