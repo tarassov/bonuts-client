@@ -1,0 +1,27 @@
+.page {
+	display: grid;
+	gap: 24px;
+	max-width: 1240px;
+	margin: 0 auto;
+}
+
+.panel {
+	display: grid;
+	gap: 22px;
+	padding: 24px;
+	border-radius: 20px;
+	border: 1px solid var(--welcome-panel-border);
+	background: var(--welcome-panel-bg);
+	box-shadow: var(--welcome-shadow);
+	backdrop-filter: blur(10px);
+}
+
+@media (max-width: 640px) {
+	.page {
+		gap: 18px;
+	}
+
+	.panel {
+		padding: 18px;
+	}
+}

@@ -291,6 +291,14 @@ const injectedRtkApi = api.injectEndpoints({
 				},
 			}),
 		}),
+		getInvitationsResolve: build.query<GetInvitationsResolveApiResponse, GetInvitationsResolveApiArg>({
+			query: (queryArg) => ({
+				url: `/invitations/resolve`,
+				params: {
+					token: queryArg.token,
+				},
+			}),
+		}),
 		getInvitationsMy: build.query<GetInvitationsMyApiResponse, GetInvitationsMyApiArg>({
 			query: () => ({ url: `/invitations/my` }),
 		}),
@@ -1996,12 +2004,16 @@ export type PostInvitationsByIdDeclineApiResponse = /** status 200 success */ {
 export type PostInvitationsByIdDeclineApiArg = {
 	id: string;
 };
-export type GetInvitationsByIdLinkApiResponse = /** status 200 success when recover token is missing */ {
-	link: string;
-};
+export type GetInvitationsByIdLinkApiResponse = /** status 200 available invitation */ InvitationLink;
 export type GetInvitationsByIdLinkApiArg = {
 	id: string;
-	tenant?: string;
+	tenant: string;
+};
+export type GetInvitationsResolveApiResponse = /** status 200 available invitation */ {
+	data: InvitationReference;
+};
+export type GetInvitationsResolveApiArg = {
+	token: string;
 };
 export type GetInvitationsMyApiResponse = /** status 200 success */ {
 	data?: {
@@ -5308,6 +5320,15 @@ export type HrChatListItem = {
 	/** True while a reply in this chat is still being generated. */
 	has_pending: boolean;
 };
+export type InvitationLink = {
+	link: string;
+};
+export type InvitationLinkError = {
+	error: string[];
+};
+export type InvitationReference = {
+	id: number;
+};
 export type TenantPlugin = {
 	id: number;
 	name: string;
@@ -5455,6 +5476,7 @@ export const {
 	usePostInvitationsByIdAcceptMutation,
 	usePostInvitationsByIdDeclineMutation,
 	useGetInvitationsByIdLinkQuery,
+	useGetInvitationsResolveQuery,
 	useGetInvitationsMyQuery,
 	useGetParticipationCurrentWeekQuery,
 	useGetParticipationWeeklyRecognitionCurrentQuery,
