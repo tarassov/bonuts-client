@@ -10,7 +10,7 @@ import { CellContext, createColumnHelper, DeepKeys } from "@tanstack/react-table
 import { TBaseModel } from "@/types/model";
 
 export const useTableConfig = <T extends TBaseModel>(config: TTableConfig<T>) => {
-	const columnHelper = createColumnHelper<T>();
+	const columnHelper = useMemo(() => createColumnHelper<T>(), []);
 	const { translate } = useBntTranslate();
 	const columnsConfig = useMemo(() => {
 		return config.columns.map((x) => {
@@ -23,7 +23,7 @@ export const useTableConfig = <T extends TBaseModel>(config: TTableConfig<T>) =>
 				...(x.filterFn ? { filterFn: x.filterFn } : null),
 			});
 		});
-	}, [config, columnHelper]);
+	}, [config, columnHelper, translate]);
 
 	const actionsConfig = useMemo(() => {
 		if (config.actions || config.headerActions) {
@@ -39,7 +39,7 @@ export const useTableConfig = <T extends TBaseModel>(config: TTableConfig<T>) =>
 			];
 		}
 		return [];
-	}, [config]);
+	}, [config, columnHelper]);
 
 	const tableConfig = useMemo(() => {
 		return [...columnsConfig, ...actionsConfig];

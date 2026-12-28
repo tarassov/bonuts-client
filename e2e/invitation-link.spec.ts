@@ -46,8 +46,14 @@ for (const viewport of viewports) {
 			expect(confirmation.headers()["x-csrf-token"]).toBe(SESSION_RESPONSE.data.csrf_token);
 			expect(confirmation.postDataJSON()).toEqual({ token: "verify-member" });
 
-			await page.getByRole("banner").getByRole("button", { name: /^profile$/i }).click();
-			await page.getByRole("menu").getByRole("button", { name: /^profile$/i }).click();
+			await page
+				.getByRole("banner")
+				.getByRole("button", { name: /^profile$/i })
+				.click();
+			await page
+				.getByRole("menu")
+				.getByRole("button", { name: /^profile$/i })
+				.click();
 			await expect(page).toHaveURL("/my");
 			await expect(page.getByRole("tab", { name: /^profile$/i })).toBeVisible();
 			await expect(page.getByRole("button", { name: /Send confirmation email/i })).toHaveCount(0);
