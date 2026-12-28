@@ -1,4 +1,4 @@
-import { mockDashboard } from "./support/dashboard-page";
+import { DASHBOARD_PROFILE_RESPONSE, mockDashboard } from "./support/dashboard-page";
 import { expect, SESSION_RESPONSE, test, viewports, visitAuthorized } from "./support/fixtures";
 import { PROFILE_RESPONSE } from "./support/fixtures/profile-response";
 import { CIRCLES_RESPONSE, PROFILE_PICTURES_RESPONSE } from "./support/profile-page-data";
@@ -24,14 +24,34 @@ for (const viewport of viewports) {
 
 		test("confirms email in the signed-in browser", async ({ page, api }) => {
 			mockDashboard(api);
+			let isEmailConfirmed = false;
+			api.mock("GET", "/profile", () => ({
+				body: {
+					...DASHBOARD_PROFILE_RESPONSE,
+					included: [{ attributes: { id: SESSION_RESPONSE.data.user_id, email: SESSION_RESPONSE.data.email, email_confirmed: isEmailConfirmed } }],
+				},
+			}));
+			api.mock("GET", "/circles", { body: CIRCLES_RESPONSE });
+			api.mock("GET", "/profiles/1/profile_pictures", { body: PROFILE_PICTURES_RESPONSE });
 			api.mock("GET", "/confirm_email", { body: { data: { attributes: { email: SESSION_RESPONSE.data.email } } } });
-			api.mock("POST", "/confirm_email", { body: SESSION_RESPONSE });
+			api.mock("POST", "/confirm_email", () => {
+				isEmailConfirmed = true;
+				return { body: SESSION_RESPONSE };
+			});
 			await visitAuthorized(page, "/confirm_email/verify-member");
+			await expect.poll(() => api.calls("GET", "/profile").length).toBe(1);
 			await page.getByRole("button", { name: /^confirm$/i }).click();
 			await expect(page).toHaveURL("/");
 			const [confirmation] = api.calls("POST", "/confirm_email");
 			expect(confirmation.headers()["x-csrf-token"]).toBe(SESSION_RESPONSE.data.csrf_token);
 			expect(confirmation.postDataJSON()).toEqual({ token: "verify-member" });
+
+			await page.getByRole("banner").getByRole("button", { name: /^profile$/i }).click();
+			await page.getByRole("menu").getByRole("button", { name: /^profile$/i }).click();
+			await expect(page).toHaveURL("/my");
+			await expect(page.getByRole("tab", { name: /^profile$/i })).toBeVisible();
+			await expect(page.getByRole("button", { name: /Send confirmation email/i })).toHaveCount(0);
+			expect(api.calls("GET", "/session")).toHaveLength(1);
 		});
 
 		test("sets a first password and joins without email or a second login", async ({ page, api }) => {
