@@ -13,10 +13,6 @@ export type TWelcomeUserIdentity = {
 	name: string;
 };
 
-export const getInvitationLogoUrl = (invitation: TInvitation): string | undefined => {
-	return invitation.logo?.thumb?.url || invitation.logo?.url || undefined;
-};
-
 const getInitials = (source: string): string => {
 	return source
 		.split(" ")

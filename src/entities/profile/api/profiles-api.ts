@@ -1,6 +1,6 @@
 import { bonutsApi } from "services/api/bonuts-api";
 
-import { cacheByIdArgProperty, cacheByIdResultProperty, getNextPageParam, getTransformPageableResponse, providesInfiniteList, providesList } from "@/shared/lib/rtk";
+import { cacheByIdArgProperty, cacheByIdResultProperty, getNextPageParam, getTransformPageableResponse, invalidateId, providesInfiniteList, providesList } from "@/shared/lib/rtk";
 
 import type { GetProfilesApiArg, GetProfilesApiResponse } from "@/services/api/bonuts-api";
 import type { TPageable } from "@/types/api/api";
@@ -10,6 +10,7 @@ const profilesApiEnhanced = bonutsApi.enhanceEndpoints({
 	endpoints: {
 		getProfiles: { providesTags: providesList("Profiles") },
 		getProfile: { providesTags: cacheByIdResultProperty("Profiles", "CURRENT") },
+		postConfirmEmail: { invalidatesTags: (result) => (result ? invalidateId("Profiles", "CURRENT") : []) },
 		postProfilesByIdSetActivity: { invalidatesTags: cacheByIdArgProperty("Profiles") },
 		putProfilesById: {
 			invalidatesTags: (result, error, arg) => [...cacheByIdArgProperty("Profiles")(result, error, arg), { type: "Profiles", id: "CURRENT" }],

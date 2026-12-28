@@ -20,7 +20,7 @@ const getWelcomeThemeVars = (theme: Theme): Record<string, string> => {
 	};
 };
 
-export const NewUserPageRoot = styled("main")(({ theme }) => ({
+export const WelcomeRoot = styled("main")(({ theme }) => ({
 	...getWelcomeThemeVars(theme),
 	minHeight: "100%",
 	color: theme.palette.text.primary,

@@ -20,10 +20,13 @@ export const useCopyInvitationLink = (invitationId: string) => {
 		setIsCopying(true);
 
 		const request = dispatch(
-			bonutsApi.endpoints.getInvitationsByIdLink.initiate({
-				id: invitationId,
-				tenant,
-			})
+			bonutsApi.endpoints.getInvitationsByIdLink.initiate(
+				{
+					id: invitationId,
+					tenant,
+				},
+				{ forceRefetch: true }
+			)
 		);
 
 		try {

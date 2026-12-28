@@ -5,22 +5,19 @@ import { formatStringDate } from "@/shared/lib/date";
 
 import { InvitationPreviewItem } from "@/entities/invitation";
 
-import { getInvitationLogoUrl } from "../model/user-invitations-page-helper";
-
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { useInvitation } from "@/logic/hooks/invitation/use-invitation";
 import { texts_a, texts_i } from "@/services/localization/texts";
 import type { TInvitation } from "@/types/model/inivtation";
 
-interface IWelcomeInvitationItemProps {
+interface IInvitationCardProps {
 	invitation: TInvitation;
-	onView: VoidFunction;
 }
 
-const WelcomeInvitationItemComponent: FC<IWelcomeInvitationItemProps> = ({ invitation }) => {
+const InvitationCardComponent: FC<IInvitationCardProps> = ({ invitation }) => {
 	const { t } = useBntTranslate();
 	const { accept } = useInvitation(invitation);
-	const logoUrl = getInvitationLogoUrl(invitation);
+	const logoUrl = invitation.logo?.thumb?.url || invitation.logo?.url;
 	const metaLines = useMemo(() => {
 		const items = [invitation.name];
 
@@ -44,4 +41,4 @@ const WelcomeInvitationItemComponent: FC<IWelcomeInvitationItemProps> = ({ invit
 	);
 };
 
-export const WelcomeInvitationItem = memo(WelcomeInvitationItemComponent);
+export const InvitationCard = memo(InvitationCardComponent);

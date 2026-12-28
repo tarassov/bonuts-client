@@ -11,6 +11,7 @@ export const routesPath: Record<BntRoutes, string> = {
 	Donuts: "/donuts",
 	MyRequests: "/my_requests",
 	IncomingRequests: "/incoming_requests",
+	InvitationLink: "/invite/:token",
 	Login: "/login",
 	Logout: "/logout",
 	Employees: "/employees",
