@@ -251,6 +251,24 @@ const injectedRtkApi = api.injectEndpoints({
 				},
 			}),
 		}),
+		getInvitationsActivation: build.query<GetInvitationsActivationApiResponse, GetInvitationsActivationApiArg>({
+			query: (queryArg) => ({
+				url: `/invitations/activation`,
+				params: {
+					token: queryArg.token,
+				},
+			}),
+		}),
+		postInvitationsActivation: build.mutation<PostInvitationsActivationApiResponse, PostInvitationsActivationApiArg>({
+			query: (queryArg) => ({
+				url: `/invitations/activation`,
+				method: "POST",
+				body: queryArg.invitationActivationRequest,
+				headers: {
+					Origin: queryArg.origin,
+				},
+			}),
+		}),
 		postInvitationsByIdClose: build.mutation<PostInvitationsByIdCloseApiResponse, PostInvitationsByIdCloseApiArg>({
 			query: (queryArg) => ({
 				url: `/invitations/${queryArg.id}/close`,
@@ -1834,6 +1852,17 @@ export type DeleteHrChatsByIdApiResponse = /** status 200 chat hidden from its o
 export type DeleteHrChatsByIdApiArg = {
 	tenant?: string;
 	id: number;
+};
+export type GetInvitationsActivationApiResponse = /** status 200 Activation status without recipient details */ {
+	data: InvitationActivationStatus;
+};
+export type GetInvitationsActivationApiArg = {
+	token: string;
+};
+export type PostInvitationsActivationApiResponse = /** status 200 Activated in the inviting tenant */ BrowserSessionResponse;
+export type PostInvitationsActivationApiArg = {
+	origin?: string;
+	invitationActivationRequest: InvitationActivationRequest;
 };
 export type PostInvitationsByIdCloseApiResponse = /** status 200 success */ {
 	data?: {
@@ -5320,11 +5349,19 @@ export type HrChatListItem = {
 	/** True while a reply in this chat is still being generated. */
 	has_pending: boolean;
 };
-export type InvitationLink = {
-	link: string;
+export type InvitationActivationStatus = {
+	can_activate: boolean;
 };
 export type InvitationLinkError = {
 	error: string[];
+};
+export type InvitationActivationRequest = {
+	token: string;
+	/** At least 8 characters and at most 72 UTF-8 bytes. */
+	password: string;
+};
+export type InvitationLink = {
+	link: string;
 };
 export type InvitationReference = {
 	id: number;
@@ -5470,6 +5507,8 @@ export const {
 	useGetHrChatsQuery,
 	useGetHrChatsByIdQuery,
 	useDeleteHrChatsByIdMutation,
+	useGetInvitationsActivationQuery,
+	usePostInvitationsActivationMutation,
 	usePostInvitationsByIdCloseMutation,
 	useGetInvitationsQuery,
 	usePostInvitationsMutation,

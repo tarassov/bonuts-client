@@ -1,10 +1,56 @@
 import { mockDashboard } from "./support/dashboard-page";
 import { expect, SESSION_RESPONSE, test, viewports, visitAuthorized } from "./support/fixtures";
+import { PROFILE_RESPONSE } from "./support/fixtures/profile-response";
+import { CIRCLES_RESPONSE, PROFILE_PICTURES_RESPONSE } from "./support/profile-page-data";
 import { WELCOME_INVITATIONS_RESPONSE } from "./support/welcome-invitation-accept-data";
 
 for (const viewport of viewports) {
 	test.describe(viewport.name, () => {
 		test.use({ viewport });
+		test.beforeEach(({ api }) => {
+			api.mock("GET", "/invitations/activation", { body: { data: { can_activate: false } } });
+		});
+
+		test("offers optional verification from the profile", async ({ page, api }) => {
+			api.mock("GET", "/profile", { body: { ...PROFILE_RESPONSE, included: [{ attributes: { id: 1, email: "test@example.com", email_confirmed: false } }] } });
+			api.mock("GET", "/circles", { body: CIRCLES_RESPONSE });
+			api.mock("GET", "/profiles/1/profile_pictures", { body: PROFILE_PICTURES_RESPONSE });
+			api.mock("POST", "/send_confirm_email", { body: { data: [] } });
+			await visitAuthorized(page, "/my");
+			await page.getByRole("button", { name: /Send confirmation email/i }).click();
+			await expect(page.getByText(/Email sent to test@example.com/)).toBeVisible();
+			expect(api.calls("POST", "/send_confirm_email")[0].postDataJSON()).toEqual({ email: "test@example.com" });
+		});
+
+		test("confirms email in the signed-in browser", async ({ page, api }) => {
+			mockDashboard(api);
+			api.mock("GET", "/confirm_email", { body: { data: { attributes: { email: SESSION_RESPONSE.data.email } } } });
+			api.mock("POST", "/confirm_email", { body: SESSION_RESPONSE });
+			await visitAuthorized(page, "/confirm_email/verify-member");
+			await page.getByRole("button", { name: /^confirm$/i }).click();
+			await expect(page).toHaveURL("/");
+			const [confirmation] = api.calls("POST", "/confirm_email");
+			expect(confirmation.headers()["x-csrf-token"]).toBe(SESSION_RESPONSE.data.csrf_token);
+			expect(confirmation.postDataJSON()).toEqual({ token: "verify-member" });
+		});
+
+		test("sets a first password and joins without email or a second login", async ({ page, api }) => {
+			mockDashboard(api);
+			api.mock("GET", "/invitations/activation", { body: { data: { can_activate: true } } });
+			api.mock("POST", "/invitations/activation", { body: SESSION_RESPONSE });
+			await page.goto("/invite/first-link");
+			await page.locator('[name="password"]').fill("first-password");
+			await page.locator('[name="passwordRepeat"]').fill("other-password");
+			const submit = page.getByRole("button", { name: "Установить пароль и вступить" });
+			await submit.click();
+			expect(api.calls("POST", "/invitations/activation")).toHaveLength(0);
+			await page.locator('[name="passwordRepeat"]').fill("first-password");
+			await submit.click();
+			await expect(page).toHaveURL("/");
+			await expect(page.getByTestId("event-feed-header")).toBeVisible();
+			expect(api.calls("POST", "/invitations/activation").map((request) => request.postDataJSON())).toEqual([{ token: "first-link", password: "first-password" }]);
+			expect(api.calls("PUT", "/users/password")).toHaveLength(0);
+		});
 		test("opens the invitation after login and waits for explicit acceptance", async ({ page, api }) => {
 			mockDashboard(api);
 			api.mock("POST", "/authenticate", { body: SESSION_RESPONSE });

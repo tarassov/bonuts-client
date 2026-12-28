@@ -1,8 +1,4 @@
-import React, { SyntheticEvent, useState } from "react";
-
-import { useBntTranslate } from "hooks/use-bnt-translate";
-import { useSearchQuery } from "hooks/use-search-query";
-import { texts_p, texts_s } from "services/localization/texts";
+import { type SyntheticEvent, useState } from "react";
 
 import { CardWrapper } from "@/shared/ui/card-wrapper";
 import { BntStack } from "@/shared/ui/stack";
@@ -11,8 +7,13 @@ import { BntTab, BntTabPanel, BntTabs } from "@/shared/ui/tab";
 import { ProfileEdit } from "@/entities/profile";
 
 import { Messenger } from "@/features/3cx";
+import { VerifyEmail } from "@/features/auth/verify-email";
 
-import { ProfileSettings } from "src/widgets/integration-settings";
+import { ProfileSettings } from "@/widgets/integration-settings";
+
+import { useBntTranslate } from "@/hooks/use-bnt-translate";
+import { useSearchQuery } from "@/hooks/use-search-query";
+import { texts_p, texts_s } from "@/services/localization/texts";
 
 export function ProfilePage() {
 	const query = useSearchQuery();
@@ -32,6 +33,7 @@ export function ProfilePage() {
 				</BntTabs>
 				<CardWrapper className="flex-grow scroll">
 					<BntTabPanel value={value} index={0}>
+						<VerifyEmail />
 						<ProfileEdit />
 					</BntTabPanel>
 					<BntTabPanel value={value} index={1}>

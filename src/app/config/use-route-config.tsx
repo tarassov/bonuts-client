@@ -74,6 +74,7 @@ export const useRouteConfig = (): TRouteConfig<BntRoutes> => {
 					component: <AccountOperationsPage />,
 				},
 				ConfirmEmail: {
+					public: true,
 					path: routesPath[BntRoutes.ConfirmEmail],
 					anonymous: true,
 					authenticated: false,

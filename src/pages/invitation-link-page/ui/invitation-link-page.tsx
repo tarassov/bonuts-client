@@ -2,39 +2,37 @@ import { Link, useParams } from "react-router-dom";
 import { Button, CircularProgress, Typography } from "@mui/material";
 
 import { BntRoutes } from "@/shared/config/routes";
-import { useAuth } from "@/shared/model/auth";
 import { WelcomeLayout, WelcomePanel } from "@/shared/ui/welcome";
 
 import { InvitationCard } from "@/features/invitation/accept";
+import { InvitationActivation } from "@/features/invitation/activate";
 
 import { LoginWidget } from "@/widgets/login";
 
+import { useInvitationLinkPage } from "../model/use-invitation-link-page";
+
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { routesPath } from "@/routes/config/routes-path";
-import { apiInvitationsAdaptor } from "@/services/adaptor/api-invitation-adaptor";
-import { useGetInvitationsResolveQuery } from "@/services/api/bonuts-api";
-import { useGetInvitationsMyQuery } from "@/services/api/extended/invitations-api";
 import { texts_b, texts_i } from "@/services/localization/texts";
 
 export const InvitationLinkPage = () => {
 	const { token = "" } = useParams();
-	const { auth, signOut, isSigningOut } = useAuth();
 	const { t } = useBntTranslate();
-	const resolved = useGetInvitationsResolveQuery({ token }, { skip: !auth.isAuthenticated, refetchOnMountOrArgChange: true });
-	const id = resolved.currentData?.data.id;
-	const invitations = useGetInvitationsMyQuery(undefined, { skip: !auth.isAuthenticated || !id, refetchOnMountOrArgChange: true });
-
-	if (!auth.isAuthenticated) return <LoginWidget invitation />;
-	const invitation = invitations.currentData && apiInvitationsAdaptor(invitations.currentData).find((item) => item.id === id);
+	const { auth, signOut, isSigningOut, canActivate, isLoading, invitation } = useInvitationLinkPage(token);
+	if (!auth.isAuthenticated) {
+		if (isLoading) return <CircularProgress />;
+		if (canActivate) return <InvitationActivation key={token} token={token} />;
+		return <LoginWidget invitation />;
+	}
 	return (
 		<WelcomeLayout>
 			<WelcomePanel>
 				<Typography component="h1" variant="h6" fontWeight={800}>
 					{t(texts_i.invitation_received, { capitalize: true })}
 				</Typography>
-				{resolved.isFetching || invitations.isFetching ? (
+				{isLoading ? (
 					<CircularProgress />
-				) : invitation && !resolved.isError && !invitations.isError ? (
+				) : invitation ? (
 					<InvitationCard invitation={invitation} />
 				) : (
 					<>
