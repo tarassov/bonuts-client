@@ -34,6 +34,7 @@ import { EmployeePreviewPage, EmployeesPage } from "@/pages/employee";
 import { EventPage } from "@/pages/event-page";
 import { HomePage } from "@/pages/home-page";
 import { InvitationPage, InvitationsAllPage } from "@/pages/invitation";
+import { InvitationLinkPage } from "@/pages/invitation-link-page";
 import { LoginPage } from "@/pages/login-page";
 import { LogoutPage } from "@/pages/logout-page";
 import { NewUserPage } from "@/pages/new-user-page";
@@ -73,6 +74,7 @@ export const useRouteConfig = (): TRouteConfig<BntRoutes> => {
 					component: <AccountOperationsPage />,
 				},
 				ConfirmEmail: {
+					public: true,
 					path: routesPath[BntRoutes.ConfirmEmail],
 					anonymous: true,
 					authenticated: false,
@@ -124,6 +126,14 @@ export const useRouteConfig = (): TRouteConfig<BntRoutes> => {
 					component: <HomePage />,
 				},
 
+				InvitationLink: {
+					path: routesPath[BntRoutes.InvitationLink],
+					anonymous: true,
+					authenticated: false,
+					hideInMenu: true,
+					public: true,
+					component: <InvitationLinkPage />,
+				},
 				Login: {
 					path: routesPath[BntRoutes.Login],
 					anonymous: true,

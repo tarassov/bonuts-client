@@ -6,13 +6,12 @@ import { BntRoutes } from "@/shared/config/routes";
 import { present } from "@/shared/lib/type-guards";
 import { getTenantlessUserState, TenantlessUserState } from "@/shared/model/auth";
 import { useLoader } from "@/shared/ui/loader";
+import { WelcomeLayout } from "@/shared/ui/welcome";
 
 import { Messenger } from "@/features/3cx";
 
 import { getWelcomeInvitationPreview, getWelcomeUserIdentity } from "../model/user-invitations-page-helper";
 
-import styles from "./new-user-page.module.scss";
-import { NewUserPageRoot } from "./new-user-page.styles";
 import { WelcomeAccessibleTenantsSection } from "./welcome-accessible-tenants-section";
 import { WelcomeAccountSection } from "./welcome-account-section";
 import { WelcomeCreateTeamSection } from "./welcome-create-team-section";
@@ -60,8 +59,8 @@ export const NewUserPage: FC = () => {
 	}
 
 	return (
-		<NewUserPageRoot>
-			<div className={styles.page}>
+		<>
+			<WelcomeLayout>
 				<WelcomeHero userName={userIdentity.name} />
 				<WelcomeAccountSection userEmail={userIdentity.email} userInitials={userIdentity.initials} />
 				<WelcomeInvitationsSection
@@ -74,8 +73,8 @@ export const NewUserPage: FC = () => {
 				<WelcomeAccessibleTenantsSection tenants={accessibleTenants} />
 				<WelcomeCreateTeamSection />
 				<WelcomeDangerZoneSection />
-			</div>
+			</WelcomeLayout>
 			<Messenger />
-		</NewUserPageRoot>
+		</>
 	);
 };

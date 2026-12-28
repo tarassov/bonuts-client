@@ -8,8 +8,7 @@ import { LOCALES } from "@/shared/config/locale";
 import { useStorage } from "@/shared/lib/localStorage";
 import { getBrowserLocale, normalizeLocale } from "@/shared/ui/locale";
 
-import styles from "../login-page.module.scss";
-
+import styles from "./login-widget.module.scss";
 import { useBntTranslate } from "@/hooks/use-bnt-translate";
 import { texts_l } from "@/services/localization/texts";
 

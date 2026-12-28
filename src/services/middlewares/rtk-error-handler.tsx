@@ -25,6 +25,7 @@ export const rtkErrorHandler: Middleware = (api) => (next) => (action) => {
 
 	const endpoint = getEndpointName(action);
 	const status = "status" in action.payload ? action.payload.status : undefined;
+	if (endpoint === "getInvitationsResolve" && status === 404) return next(action);
 	if (endpoint === "postSessionMigrate" && status === 409) {
 		showError(i18next.t(texts_s.switch_account_after_session_conflict));
 		return next(action);

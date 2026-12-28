@@ -14,7 +14,7 @@ export function useAuth() {
 	const [isAuthLoading, setIsAuthLoading] = useState(true);
 	const [postAuthenticate, { isLoading: isLogging, error: authError }] = usePostAuthenticateMutation();
 	const [postDemoAuthenticate, { isLoading: isDemoLogging, error: authDemoError }] = usePostDemoAuthenticateMutation();
-	const [deleteSession] = useDeleteSessionMutation();
+	const [deleteSession, { isLoading: isSigningOut }] = useDeleteSessionMutation();
 
 	const signIn = async ({ body }: PostAuthenticateApiArg): Promise<void> => {
 		const result = await postAuthenticate({
@@ -33,11 +33,11 @@ export function useAuth() {
 		}
 	};
 
-	const signOut = async (): Promise<void> => {
+	const signOut = async ({ stayOnPage = false } = {}): Promise<void> => {
 		const result = await deleteSession({});
 		if ("data" in result) {
 			dispatch(clearAuthSession());
-			dispatch(push("/login"));
+			if (!stayOnPage) dispatch(push("/login"));
 		}
 	};
 
@@ -65,6 +65,7 @@ export function useAuth() {
 		signIn,
 		demoSignIn,
 		signOut,
+		isSigningOut,
 		checkAuth,
 		auth,
 		setTenant,

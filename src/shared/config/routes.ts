@@ -1,4 +1,5 @@
 export enum BntRoutes {
+	InvitationLink = "InvitationLink",
 	Login = "Login",
 	Logout = "Logout",
 	Registration = "Registration",

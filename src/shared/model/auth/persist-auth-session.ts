@@ -46,7 +46,7 @@ export const persistAuthSession =
 		}
 
 		storage.setValue("tenant", tenant);
-		dispatch(authActions.authenticate({ userId, csrfToken, tenant, legacyBearer: canReuseBearer ? legacyBearer : undefined }));
+		dispatch(authActions.authenticate({ userId, email: data.email, csrfToken, tenant, legacyBearer: canReuseBearer ? legacyBearer : undefined }));
 	};
 
 export const clearAuthSession =

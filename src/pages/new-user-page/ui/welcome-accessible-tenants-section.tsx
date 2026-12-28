@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { memo, useCallback } from "react";
 
 import { present } from "@/shared/lib/type-guards";
+import { WelcomePanel } from "@/shared/ui/welcome";
 
 import { TenantJoinPreviewItem } from "@/entities/tenant";
 
@@ -24,7 +25,7 @@ const WelcomeAccessibleTenantsSectionComponent: FC<IWelcomeAccessibleTenantsSect
 	if (!present(tenants)) return null;
 
 	return (
-		<section className={styles.invitationsCard}>
+		<WelcomePanel>
 			<div className={styles.main}>
 				<h2 className={styles.sectionTitle}>{t(texts_t.teams_you_can_join, { capitalize: true })}</h2>
 				<p className={styles.descriptionSmall}>{t(texts_t.teams_matching_your_work_email)}</p>
@@ -41,7 +42,7 @@ const WelcomeAccessibleTenantsSectionComponent: FC<IWelcomeAccessibleTenantsSect
 					/>
 				))}
 			</div>
-		</section>
+		</WelcomePanel>
 	);
 };
 
