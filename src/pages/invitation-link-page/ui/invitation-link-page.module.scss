@@ -1,0 +1,7 @@
+.frame {
+	display: grid;
+	min-height: 100%;
+	grid-template-columns: minmax(0, 560px);
+	align-content: center;
+	justify-content: center;
+}

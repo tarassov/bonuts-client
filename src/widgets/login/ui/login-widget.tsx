@@ -130,6 +130,7 @@ export const LoginWidget: FC<{ invitation?: boolean }> = ({ invitation }) => {
 			<Box className={styles.shell}>
 				<Box
 					className={styles.card}
+					data-testid="login-card"
 					sx={(theme) => ({
 						backgroundColor: theme.palette.mode === "dark" ? theme.palette.background.paper : theme.palette.common.white,
 						border: theme.palette.mode === "dark" ? `1px solid ${theme.palette.divider}` : `1px solid ${alpha(theme.palette.text.secondary, 0.12)}`,

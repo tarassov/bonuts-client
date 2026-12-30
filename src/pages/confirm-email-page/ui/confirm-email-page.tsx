@@ -24,7 +24,7 @@ export const ConfirmEmailPage: FC = () => {
 	useLoader(Modules.ConfirmEmail, isLoading);
 
 	return (
-		<BntBox className={styles.box} sx={{ mt: 8 }}>
+		<BntBox className={styles.box}>
 			<BonutsFullIcon style={{ width: "110px", height: "50px" }} />
 			{user?.attributes?.email ? (
 				<>
