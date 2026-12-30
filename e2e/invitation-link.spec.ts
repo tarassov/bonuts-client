@@ -3,6 +3,15 @@ import { expect, SESSION_RESPONSE, test, viewports, visitAuthorized } from "./su
 import { PROFILE_RESPONSE } from "./support/fixtures/profile-response";
 import { CIRCLES_RESPONSE, PROFILE_PICTURES_RESPONSE } from "./support/profile-page-data";
 import { WELCOME_INVITATIONS_RESPONSE } from "./support/welcome-invitation-accept-data";
+import type { Locator } from "@playwright/test";
+
+async function expectHorizontallyCentered(locator: Locator, viewportWidth: number) {
+	await expect(locator).toBeVisible();
+	const box = (await locator.boundingBox())!;
+	expect(box.x).toBeGreaterThanOrEqual(0);
+	expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth);
+	expect(Math.abs(box.x + box.width / 2 - viewportWidth / 2)).toBeLessThan(3);
+}
 
 for (const viewport of viewports) {
 	test.describe(viewport.name, () => {
@@ -10,6 +19,46 @@ for (const viewport of viewports) {
 		test.beforeEach(({ api }) => {
 			api.mock("GET", "/invitations/activation", { body: { data: { can_activate: false } } });
 		});
+
+		test("centers the loading indicator while checking the invitation", async ({ page, api }) => {
+			const activation = Promise.withResolvers<void>();
+			api.mock("GET", "/invitations/activation", async () => {
+				await activation.promise;
+				return { body: { data: { can_activate: false } } };
+			});
+			try {
+				await page.goto("/invite/loading");
+				const indicator = page.getByRole("main").getByRole("progressbar");
+				await expectHorizontallyCentered(indicator, viewport.width);
+				const box = (await indicator.boundingBox())!;
+				expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(3);
+			} finally {
+				activation.resolve();
+			}
+			await expect(page.getByTestId("login-card")).toBeVisible();
+		});
+
+		for (const { label, path } of [
+			{ label: "invitation sign-in", path: "/invite/short-window" },
+			{ label: "regular sign-in", path: "/login" },
+		]) {
+			test(`keeps ${label} centered and scrollable in a short window`, async ({ page }) => {
+				await page.setViewportSize({ width: viewport.width, height: 520 });
+				await page.goto(path);
+				const card = page.getByTestId("login-card");
+				await expectHorizontallyCentered(card, viewport.width);
+				const language = page.getByTestId("login-language-selector");
+				await language.scrollIntoViewIfNeeded();
+				await expect(language).toBeInViewport({ ratio: 0.99 });
+				const languageBox = (await language.boundingBox())!;
+				expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(languageBox.y + languageBox.height);
+
+				for (const control of [page.locator("#email"), page.locator("#password"), card.locator('button[type="submit"]'), card.getByRole("button").last()]) {
+					await control.scrollIntoViewIfNeeded();
+					await expect(control).toBeInViewport({ ratio: 0.99 });
+				}
+			});
+		}
 
 		test("offers optional verification from the profile", async ({ page, api }) => {
 			api.mock("GET", "/profile", { body: { ...PROFILE_RESPONSE, included: [{ attributes: { id: 1, email: "test@example.com", email_confirmed: false } }] } });
@@ -40,7 +89,9 @@ for (const viewport of viewports) {
 			});
 			await visitAuthorized(page, "/confirm_email/verify-member");
 			await expect.poll(() => api.calls("GET", "/profile").length).toBe(1);
-			await page.getByRole("button", { name: /^confirm$/i }).click();
+			const confirm = page.getByRole("button", { name: /^confirm$/i });
+			await expectHorizontallyCentered(confirm, viewport.width);
+			await confirm.click();
 			await expect(page).toHaveURL("/");
 			const [confirmation] = api.calls("POST", "/confirm_email");
 			expect(confirmation.headers()["x-csrf-token"]).toBe(SESSION_RESPONSE.data.csrf_token);
@@ -65,6 +116,7 @@ for (const viewport of viewports) {
 			api.mock("GET", "/invitations/activation", { body: { data: { can_activate: true } } });
 			api.mock("POST", "/invitations/activation", { body: SESSION_RESPONSE });
 			await page.goto("/invite/first-link");
+			await expectHorizontallyCentered(page.locator("form"), viewport.width);
 			await page.locator('[name="password"]').fill("first-password");
 			await page.locator('[name="passwordRepeat"]').fill("other-password");
 			const submit = page.getByRole("button", { name: "Установить пароль и вступить" });
@@ -88,7 +140,7 @@ for (const viewport of viewports) {
 			await page.locator("#password").fill("password123");
 			await page.locator('button[type="submit"]').click();
 			const card = page.getByRole("article").filter({ hasText: "Avengers" });
-			await expect(card).toBeVisible();
+			await expectHorizontallyCentered(card, viewport.width);
 			expect(api.calls("POST", "/invitations/17/accept")).toHaveLength(0);
 			expect(new URL(api.calls("GET", "/invitations/resolve")[0].url()).searchParams.get("token")).toBe("signed-link");
 			await card.getByRole("button").last().click();
@@ -128,7 +180,7 @@ for (const viewport of viewports) {
 		test("does not display other invitations for a revoked link", async ({ page, api }) => {
 			api.mock("GET", "/invitations/resolve", { status: 404, body: { error: ["Unavailable"] } });
 			await visitAuthorized(page, "/invite/revoked", { tenant: "" });
-			await expect(page.getByRole("alert")).toBeVisible();
+			await expectHorizontallyCentered(page.getByRole("alert"), viewport.width);
 			expect(api.calls("GET", "/invitations/my")).toHaveLength(0);
 		});
 	});

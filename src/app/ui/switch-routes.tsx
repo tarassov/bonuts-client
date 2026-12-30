@@ -10,6 +10,7 @@ import { texts_c, texts_p } from "services/localization/texts";
 
 import { BntRoutes } from "@/shared/config/routes";
 import { type TAuthState, useAuth, useCurrentProfile } from "@/shared/model/auth";
+import { BntBox } from "@/shared/ui/box";
 import { BntLoader } from "@/shared/ui/loader";
 
 import { useUserActivityHeartbit } from "@/entities/user";
@@ -27,7 +28,7 @@ interface ISwitchRoutesProps {
 
 const getRoute = (route: TRoute<any>, auth: TAuthState): ReactElement => {
 	if (route.public) {
-		return route.component;
+		return <BntBox sx={{ flex: "1 1 0", minWidth: 0, height: "100%", overflowY: "auto" }}>{route.component}</BntBox>;
 	}
 
 	if (auth.isAuthenticated && !auth.tenant && (!route.tenantNotRequired || route.path === "/")) {
