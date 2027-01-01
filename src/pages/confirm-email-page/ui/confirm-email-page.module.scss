@@ -1,12 +1,23 @@
-.box {
+.page {
+	min-height: 100%;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	min-height: 100%;
-	width: min(100%, 560px);
-	margin-inline: auto;
 	padding: 24px 16px;
-	text-align: center;
+}
+
+.wordmark {
+	width: 128px;
+	height: 50px;
+}
+
+.details {
+	width: 100%;
 	overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+	.page {
+		padding: 40px 20px;
+	}
 }

@@ -1,19 +1,11 @@
-import { FC } from "react";
-import { Grid } from "@mui/material";
+import type { FC, ReactNode } from "react";
+import { Stack, Typography } from "@mui/material";
 
-import { BntDivider } from "@/shared/ui/divider";
-import { BntTypography } from "@/shared/ui/typography";
-
-export const TenantList: FC<{ children: React.ReactNode; title: string }> = ({ children, title }) => {
-	return (
-		<div className="mb-8">
-			<BntTypography variant="subtitle1" className="ml-1">
-				{title}
-			</BntTypography>
-			<BntDivider />
-			<Grid container rowSpacing={{ xs: 2 }} columnSpacing={{ xs: 1, sm: 2, md: 3 }} className="mt-1">
-				{children}
-			</Grid>
-		</div>
-	);
-};
+export const TenantList: FC<{ children: ReactNode; title: string }> = ({ children, title }) => (
+	<Stack component="section" spacing={1}>
+		<Typography component="h2" variant="h6">
+			{title}
+		</Typography>
+		{children}
+	</Stack>
+);

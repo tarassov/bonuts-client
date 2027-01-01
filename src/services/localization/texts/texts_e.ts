@@ -24,4 +24,5 @@ export enum texts_e {
 	earlier_this_week = "earlier this week",
 	earlier_this_month = "earlier this month",
 	earlier_this_year = "earlier this year",
+	email_confirmation_link_unavailable = "email confirmation link unavailable",
 }
