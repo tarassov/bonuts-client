@@ -1,71 +1,77 @@
-import { FC } from "react";
-
-import classNames from "classnames";
-
-import { TENANT_CARD_CLASSES } from "components/tenant/tenant-card/classes";
-import { DEFAULT_DONUT_IMAGE } from "constants/images";
-import { emptyFunction } from "utils/empty-function";
+import type { FC } from "react";
+import { ChevronRightRounded } from "@mui/icons-material";
 
 import { BntCancelButton, BntRegularSecondaryButton } from "@/shared/ui/buttons";
-import { BntCard, BntCardBody } from "@/shared/ui/card";
-import { BntStack } from "@/shared/ui/stack";
 import { BntTypography } from "@/shared/ui/typography";
 
-import { TTenant } from "@/types/model/tenant";
+import { TENANT_CARD_CLASSES } from "./classes";
+import { DEFAULT_DONUT_IMAGE } from "@/constants/images";
+import type { TTenant } from "@/types/model/tenant";
 
-export type TenantCardPureProps = {
-	tenant: Partial<Pick<TTenant, "logo" | "caption">>;
+export type TTenantCardPureProps = {
+	tenant: Partial<Pick<TTenant, "logo" | "caption" | "name">>;
 	submitActionName?: string;
 	onSubmitActionClick?: VoidFunction;
 	cancelActionName?: string;
 	onCancelActionClick?: VoidFunction;
 	className?: string;
 	errorText?: string;
+	currentTeamLabel?: string;
+	isSwitchAction?: boolean;
 };
 
-export const TenantCardPure: FC<TenantCardPureProps> = ({
+export const TenantCardPure: FC<TTenantCardPureProps> = ({
 	tenant,
 	submitActionName,
-	onSubmitActionClick = emptyFunction,
+	onSubmitActionClick,
 	cancelActionName,
-	onCancelActionClick = emptyFunction,
+	onCancelActionClick,
 	className,
 	errorText,
+	currentTeamLabel,
+	isSwitchAction,
 }) => {
-	const { logo, caption } = tenant;
+	const identity = (
+		<>
+			<img className={TENANT_CARD_CLASSES.logo} src={tenant.logo?.url || DEFAULT_DONUT_IMAGE} alt="" />
+			<BntTypography variantMapping={{ subtitle1: "span" }} variant="subtitle1" className={TENANT_CARD_CLASSES.name}>
+				{tenant.caption || tenant.name}
+			</BntTypography>
+		</>
+	);
+
+	if (isSwitchAction && onSubmitActionClick) {
+		return (
+			<button type="button" className={className} onClick={onSubmitActionClick}>
+				{identity}
+				<ChevronRightRounded aria-hidden="true" />
+			</button>
+		);
+	}
+
 	return (
-		<BntCard raised className={classNames(TENANT_CARD_CLASSES.tenantCard, className)}>
-			<BntCardBody className={`${TENANT_CARD_CLASSES.cardBody} mt-4 ml-4 mr-4 mb-4`}>
-				<BntStack direction="column" justifyContent="space-between" alignItems="center" spacing={3}>
-					<div
-						className={classNames(TENANT_CARD_CLASSES.tenantDefaultLogo, {
-							[TENANT_CARD_CLASSES.tenantLogo]: logo?.url,
-						})}
-					>
-						<img src={logo?.url || DEFAULT_DONUT_IMAGE} alt="..." />
-					</div>
-					<div className={TENANT_CARD_CLASSES.captions}>
-						<BntTypography align="center" variant="subtitle1">
-							{caption}
-						</BntTypography>
-						<BntTypography className={TENANT_CARD_CLASSES.error} align="center" variant="caption">
-							{errorText}
-						</BntTypography>
-					</div>
-				</BntStack>
-			</BntCardBody>
-			<BntStack direction="row" justifyContent="center" alignItems="center" spacing={3} className="mb-6">
-				{submitActionName && (
-					<BntRegularSecondaryButton variant="contained" onClick={onSubmitActionClick} noTransform>
-						{submitActionName}
-					</BntRegularSecondaryButton>
-				)}
-				{cancelActionName && (
-					<BntCancelButton variant="contained" onClick={onCancelActionClick} noTransform>
-						{cancelActionName}
-					</BntCancelButton>
-				)}
-			</BntStack>
-		</BntCard>
+		<div className={className}>
+			{identity}
+			{currentTeamLabel && <BntTypography variant="caption">{currentTeamLabel}</BntTypography>}
+			{errorText && (
+				<BntTypography variant="caption" color="error">
+					{errorText}
+				</BntTypography>
+			)}
+			{(submitActionName || cancelActionName) && (
+				<div className={TENANT_CARD_CLASSES.actions}>
+					{submitActionName && (
+						<BntRegularSecondaryButton variant="contained" onClick={onSubmitActionClick} noTransform>
+							{submitActionName}
+						</BntRegularSecondaryButton>
+					)}
+					{cancelActionName && (
+						<BntCancelButton variant="outlined" onClick={onCancelActionClick} noTransform>
+							{cancelActionName}
+						</BntCancelButton>
+					)}
+				</div>
+			)}
+		</div>
 	);
 };

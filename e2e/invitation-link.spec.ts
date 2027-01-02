@@ -89,7 +89,7 @@ for (const viewport of viewports) {
 			});
 			await visitAuthorized(page, "/confirm_email/verify-member");
 			await expect.poll(() => api.calls("GET", "/profile").length).toBe(1);
-			const confirm = page.getByRole("button", { name: /^confirm$/i });
+			const confirm = page.getByRole("button", { name: "Confirm email", exact: true });
 			await expectHorizontallyCentered(confirm, viewport.width);
 			await confirm.click();
 			await expect(page).toHaveURL("/");
