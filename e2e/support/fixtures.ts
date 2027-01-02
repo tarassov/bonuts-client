@@ -13,12 +13,16 @@ type TFixtures = { api: ApiMock };
 export const test = base.extend<TFixtures>({
 	api: [
 		async ({ context }, use, testInfo) => {
+			await context.routeWebSocket(/\/cable(?:\?.*)?$/, () => {
+				// Keep the socket local. Page-level routes can supply notification events.
+			});
 			const api = new ApiMock(context, (message) => base.abort(message));
 			await api.install();
 			api.mock("GET", "/session", async (request) => {
 				const cookies = (await request.headerValue("cookie"))?.split("; ") ?? [];
 				if (cookies.includes("e2e_session=member")) return { body: SESSION_RESPONSE };
 				if (cookies.includes("e2e_session=tenantless")) return { body: { data: { ...SESSION_RESPONSE.data, tenants: [] } } };
+
 				return { status: 401, body: undefined };
 			});
 			api.mock("GET", "/system_notifications/unread", { body: { data: [], unread_count: 0, next_before_id: null } });
