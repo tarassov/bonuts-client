@@ -1,4 +1,6 @@
 export enum texts_c {
+	choose_a_team = "choose a team",
+	current_team = "current team",
 	choose_emoji = "choose emoji",
 	close_search = "close search",
 	close = "close",
@@ -18,6 +20,7 @@ export enum texts_c {
 	confirmation = "confirmation",
 	confirm = "confirm",
 	confirmed = "confirmed",
+	could_not_confirm_email = "could not confirm email",
 	confirm_email = "confirm email",
 	copy_invitation_link = "copy invitation link",
 	closed_requests = "closed requests",

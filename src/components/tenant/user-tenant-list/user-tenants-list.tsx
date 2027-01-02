@@ -1,5 +1,3 @@
-import { Grid } from "@mui/material";
-
 import { TenantList } from "components/tenant/tenant-list";
 import { UserTenantCard } from "components/tenant/user-tenant-list/user-tenant-card";
 import { Modules } from "constants/modules";
@@ -17,13 +15,9 @@ export const UserTenantsList = () => {
 	if (!objects?.length) return null;
 	return (
 		<TenantList title={t(texts_m.my_teams, { capitalize: true })}>
-			{objects.map((tenant) => {
-				return (
-					<Grid key={tenant.id} item xs={12} sm={12} md={6} lg={3}>
-						<UserTenantCard tenant={tenant} />
-					</Grid>
-				);
-			})}
+			{objects.map((tenant) => (
+				<UserTenantCard key={tenant.id} tenant={tenant} />
+			))}
 		</TenantList>
 	);
 };

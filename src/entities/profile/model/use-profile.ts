@@ -1,7 +1,5 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { apiProfileAdaptor } from "services/adaptor/api-profile-adaptor";
-import { useGetProfileQuery } from "services/api/bonuts-api";
 import { accountsApi } from "services/api/extended/accounts-api";
 import { useAppDispatch } from "services/redux/store/store";
 
@@ -17,16 +15,11 @@ import type { TProfile } from "@/types/model";
 const OPERATION_NAME = "profileLogic";
 
 export const useProfile = () => {
-	const { authTenant } = useCurrentProfile();
+	const { authTenant, profile, isLoading, error } = useCurrentProfile();
 
 	const { updateProfile: update } = useUpdateProfile();
 	const { openLoader, closeLoader } = useLoader(OPERATION_NAME);
 	const dispatch = useAppDispatch();
-	const { data, error, isLoading } = useGetProfileQuery({ tenant: authTenant || undefined }, { skip: !authTenant });
-
-	const profile = useMemo(() => {
-		if (data) return apiProfileAdaptor(data);
-	}, [data]);
 
 	const updateProfile = async (newProfile: TProfile, values: TUpdateProfileValues) => {
 		openLoader();

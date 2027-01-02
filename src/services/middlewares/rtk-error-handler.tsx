@@ -34,8 +34,10 @@ export const rtkErrorHandler: Middleware = (api) => (next) => (action) => {
 		return next(action);
 	}
 
-	const errorMessage = getResponseErrorMessage(action.payload);
-	showError(errorMessage ? i18next.t(errorMessage) : Errors.DATA_FETCHING_ERROR);
+	if (endpoint !== "getConfirmEmail" && endpoint !== "postConfirmEmail") {
+		const errorMessage = getResponseErrorMessage(action.payload);
+		showError(errorMessage ? i18next.t(errorMessage) : Errors.DATA_FETCHING_ERROR);
+	}
 
 	const auth = (api.getState() as RootState).auth;
 	if (status === 401 && endpoint !== "postBecome" && auth.isAuthenticated) {
